@@ -149,7 +149,7 @@
     function paint() {
       document.querySelectorAll('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.type === state.type); });
       document.querySelectorAll('[data-interval]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.interval === state.interval); });
-      document.querySelectorAll('.plan').forEach(function (c) {
+      document.querySelectorAll('.plan[data-tier]').forEach(function (c) {
         var t = c.dataset.tier, m = PRICES[t], yearly = state.interval === 'year';
         var amt = $('.amt', c), per = $('.per', c), sub = $('.sub', c);
         if (t === 'free') { amt.textContent = '$0'; per.textContent = '/forever'; sub.textContent = state.type === 'wordpress' ? 'Static sites only' : 'No card needed'; }
