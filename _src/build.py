@@ -377,7 +377,7 @@ TPL_STYLE = """<style>
 .tframe{background:#fff;border-radius:10px 10px 0 0;overflow:hidden;transform:rotateX(14deg) rotateY(-12deg);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 28px 50px -18px rgba(0,0,0,.55)}
 .tcard:hover .tframe,.tcard:focus-within .tframe{transform:rotateX(3deg) rotateY(-2deg) translateY(-6px)}
 .tbar{display:flex;gap:5px;padding:7px 9px;background:#f1f3f6}.tbar i{width:7px;height:7px;border-radius:50%;background:#cfd5dd}
-.tshot{position:relative;height:230px;overflow:hidden}.tshot img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.tshot{position:relative;height:230px;overflow:hidden}.tshot img{width:100%;height:100%;object-fit:cover;object-position:left top}
 .tover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.72))}.tover b{font-size:18px}.tover span{font-size:12px;opacity:.9}
 .tbody{padding:22px;display:flex;flex-direction:column;gap:8px;flex:1}.tbody small{color:var(--go);font-weight:700}.tbody h3{margin:0}.tbody p{margin:0;color:var(--ink2);font-size:15px}
 .tctas{display:flex;gap:10px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
