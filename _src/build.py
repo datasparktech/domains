@@ -35,7 +35,7 @@ I = {  # inline icons (stroke)
 }
 def ico(n): return f'<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{I[n]}</svg></span>'
 
-LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1f33"/><path d="M9 8h7a8 8 0 0 1 0 16H9z" fill="none" stroke="#ffd23f" stroke-width="3"/><circle cx="16" cy="16" r="2.6" fill="#3ddc97"/></svg>'
+LOGO = '<img src="assets/badge.svg" alt="" width="34" height="34">'
 
 NAV = [('domains.html', 'Domains'), ('email.html', 'Business email'), ('websites.html', 'Websites'), ('services.html', 'All services'), ('transfer.html', 'Transfer'), ('faq.html', 'Help')]
 
@@ -57,7 +57,7 @@ def layout(page, title, desc, body, checkout=False):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{px(39910848, 1200, 630)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://images.pexels.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -67,7 +67,7 @@ def layout(page, title, desc, body, checkout=False):
 <body>
 <div class="bar">New business? Get a <b>$99 website</b> with your first-year domain free. <a href="websites.html">See the offer</a></div>
 <header class="top"><div class="wrap">
-  <a class="brand" href="./" aria-label="DataSpark Domains home">{LOGO}DataSpark Domains</a>
+  <a class="brand" href="./" aria-label="DataSpark Domains home">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a>
   <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav class="nav" id="nav" aria-label="Main">{nav}<a class="cta" href="domains.html#search">Find a domain</a></nav>
 </div></header>
@@ -76,7 +76,7 @@ def layout(page, title, desc, body, checkout=False):
 </main>
 <footer><div class="wrap">
   <div class="foot">
-    <div><a class="brand" href="./" style="color:#fff">{LOGO}DataSpark Domains</a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+    <div><a class="brand dark" href="./">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
     <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
     <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
@@ -319,8 +319,8 @@ f'''<section class="page-head"><div class="wrap split">
 <section class="tint"><div class="wrap">
   <div class="promo" style="background:var(--go);color:#fff">
     <div class="txt"><h2 style="color:#fff">The new business bundle</h2>
-      <p style="color:#d5f0e4">$99 website build + free first-year domain + optional business email. One team, one bill, everything connected.</p>
-      <ul class="ticks"><li style="color:#e6f6ee">Website live in about a week</li><li style="color:#e6f6ee">Domain and SSL included</li><li style="color:#e6f6ee">Add email from $5/user/mo</li><li style="color:#e6f6ee">Add an AI chat assistant for $19/mo</li></ul>
+      <p style="color:#e3dbff">$99 website build + free first-year domain + optional business email. One team, one bill, everything connected.</p>
+      <ul class="ticks"><li style="color:#efeaff">Website live in about a week</li><li style="color:#efeaff">Domain and SSL included</li><li style="color:#efeaff">Add email from $5/user/mo</li><li style="color:#efeaff">Add an AI chat assistant for $19/mo</li></ul>
       <a class="btn sun" href="{MAIN}/flash-sale.html">Start my website</a></div>
     {img(5920774, 'Food truck owner smiling with arms folded beside his truck', 900, 900)}
   </div>
