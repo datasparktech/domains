@@ -108,7 +108,7 @@ f'''<section class="hero"><div class="wrap hero-grid">
     {TLDS}
   </div>
   <div class="hero-photo">
-    {img(39910848, 'Cafe owner smiling and holding a We are open sign inside her shop', 900, 1125, eager=True)}
+    {img(39910848, 'Cafe owner in an apron holding a We are open sign inside his shop', 900, 1125, eager=True)}
     <div class="tag-card a"><span class="dot"></span><span>mainstreetcafe.com<small>Registered · privacy on</small></span></div>
     <div class="tag-card b">$19.99/yr, no teaser pricing</div>
   </div>
