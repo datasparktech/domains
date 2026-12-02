@@ -105,7 +105,7 @@ def layout(page, title, desc, body, checkout=False):
 <footer><div class="wrap">
   <div class="foot">
     <div><a class="brand dark" href="./">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
+    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="domain-name-generator.html">Name generator</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="help.html">Help center</a></li><li><a href="https://websites.datasparktech.com/status.html">Service status</a></li><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
     <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="registration-agreement.html">Registration agreement</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="abuse.html">Report abuse</a></li><li><a href="http://www.icann.org/en/registrars/registrant-rights-responsibilities-en.htm" rel="noopener">Registrant rights (ICANN)</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
   </div>
@@ -1014,10 +1014,21 @@ P['help.html'] = ('Help center | DataSpark Domains',
  + '<p id="hnone" class="muted" hidden>Nothing matched. <a href="contact.html">Ask us instead</a>.</p></div></section>'
  + "<script>(function(){var q=document.getElementById('hq'),w=document.getElementById('helpwrap'),n=document.getElementById('hnone');q.addEventListener('input',function(){var t=q.value.toLowerCase().trim(),any=false;w.querySelectorAll('.faq-group').forEach(function(g){var vis=0;g.querySelectorAll('details').forEach(function(d){var m=!t||d.textContent.toLowerCase().indexOf(t)>-1;d.hidden=!m;if(m)vis++;if(t&&m)d.open=true;});g.hidden=!vis;if(vis)any=true;});n.hidden=any;});})();</script>")
 
+# ---------------- NAME GENERATOR ----------------
+P['domain-name-generator.html'] = ('Free domain name generator for small businesses | DataSpark Domains',
+ 'Type what your business does and get available domain name ideas instantly, with prices. Add the ones you like to your cart.',
+f"""<section class="page-head"><div class="wrap narrow"><h1>Domain name generator</h1><p class="lede">Tell us what your business does. We'll suggest names and check which are free right now.</p>
+<form id="genform" class="search big" style="margin-top:22px" autocomplete="off"><label class="sr" for="g-q">Business name or keywords</label>
+<input id="g-q" type="text" placeholder="e.g. smith plumbing, dallas bakery" required maxlength="60"><button class="btn go" type="submit">Find names</button></form>
+<div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap"><label class="small"><input type="checkbox" id="g-city"> Add my city</label><input id="g-cityname" type="text" placeholder="City (optional)" style="max-width:200px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit"></div>
+</div></section>
+<section style="padding-top:10px"><div class="wrap narrow"><div id="genres" aria-live="polite"></div>
+<p class="small muted" style="margin-top:18px">Tips: shorter is easier to remember. Avoid hyphens and numbers. A .com is best if you can get it; .co, .net and .us are great backups. Every domain includes free WHOIS privacy.</p></div></section>""")
+
 P['404.html'] = ('Page not found | DataSpark Domains', 'This page does not exist.',
  f'<section class="page-head" style="padding:100px 0"><div class="wrap narrow"><h1>That page wandered off.</h1><p class="lede">But your perfect domain might still be available.</p><div style="margin-top:24px">{search_box()}</div></div></section>')
 
-CHECKOUT_PAGES = {'index.html', 'domains.html', 'transfer.html'}
+CHECKOUT_PAGES = {'index.html', 'domains.html', 'transfer.html', 'domain-name-generator.html'}
 for name, (title, desc, body, *_) in P.items():
     with open(os.path.join(ROOT, name), 'w') as f:
         f.write(layout(name, title, desc, body, checkout=name in CHECKOUT_PAGES))

@@ -236,6 +236,7 @@
   }
   function openCheckout(domain, price, renew) { cartAdd(domain, price, renew); openCart(); }
   paintFab();
+  window.DSCart = { add: cartAdd, has: function (d) { return inCart(d); }, open: openCart };
 
   // ---------- hosting plans ----------
   var hp = $('#plans');
@@ -364,5 +365,63 @@
         f.innerHTML = '<h2>Message sent</h2><p>Your reference is <b>' + j.ref + '</b>. We\'ve emailed you a copy. ' + (j.urgent ? 'Outages are handled the same day.' : 'A real person will reply within 1 business day.') + '</p>';
       })
       .catch(function (err) { btn.disabled = false; out.className = 'cmsg small err'; out.textContent = err.message + ' You can also email connect@datasparktech.com.'; });
+  });
+})();
+
+// ---------- domain name generator ----------
+(function () {
+  var gf = document.getElementById('genform'); if (!gf) return;
+  var out = document.getElementById('genres');
+  var IDEAS = 'https://toptsrkvtjckqjeiplfa.supabase.co/functions/v1/domain-ideas';
+  var DOMAINS = 'https://toptsrkvtjckqjeiplfa.supabase.co/functions/v1/domains';
+  var STOP = ['the', 'and', 'a', 'an', 'of', 'for', 'in', 'my', 'llc', 'inc', 'co', 'company', 'services', 'service'];
+  var prices = null;
+  fetch(DOMAINS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"config"}' }).then(function (r) { return r.json(); }).then(function (j) { prices = j.prices; }).catch(function () {});
+  var esc2 = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function ideas(q, city) {
+    var words = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) { return w && STOP.indexOf(w) < 0; }).slice(0, 4);
+    if (!words.length) return [];
+    var base = words.join(''), first = words[0], last = words[words.length - 1], c = (city || '').toLowerCase().replace(/[^a-z]/g, '');
+    var names = [base, 'get' + base, base + 'hq', base + 'pro', 'the' + base, base + 'co', base + 'now', base + 'group', base + 'works', 'try' + base];
+    if (words.length > 1) names.push(first + last, first + 'and' + last);
+    if (c) names.push(base + c, c + base, base + 'tx', first + c);
+    else names.push(base + 'tx', base + 'local');
+    var seen = {}, list = [];
+    names.forEach(function (n) { n = n.slice(0, 40); if (n.length >= 3 && !seen[n]) { seen[n] = 1; list.push(n + '.com'); } });
+    list = list.slice(0, 22);
+    ['co', 'net', 'us'].forEach(function (t) { list.push(base.slice(0, 40) + '.' + t); });
+    if (c) list.push((base + c).slice(0, 40) + '.co');
+    return list.slice(0, 30);
+  }
+  gf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = document.getElementById('g-q').value.trim(), city = document.getElementById('g-city').checked ? document.getElementById('g-cityname').value.trim() : '';
+    var list = ideas(q, city);
+    if (!list.length) { out.innerHTML = '<p class="err">Type a few words about your business, like "smith plumbing".</p>'; return; }
+    out.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    fetch(IDEAS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domains: list, q: q }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'Search failed');
+        var avail = j.results.filter(function (r) { return r.available; });
+        var taken = j.results.filter(function (r) { return !r.available; });
+        var row = function (r) {
+          var t = r.domain.slice(r.domain.indexOf('.') + 1), p = prices && prices[t];
+          if (!r.available) return '<div class="res"><div><div class="d">' + esc2(r.domain) + '</div><div class="tag">' + (r.premium ? 'Premium name' : 'Taken') + '</div></div><div><span class="taken">' + (r.premium ? 'Ask for a quote' : 'Taken') + '</span></div></div>';
+          if (!p) return '';
+          var on = window.DSCart && DSCart.has(r.domain);
+          return '<div class="res"><div><div class="d">' + esc2(r.domain) + '</div><div class="tag">Available</div></div><div><span class="p">$' + p[0].toFixed(2) + (p[1] !== p[0] ? ' first year<small class="rn">renews $' + p[1].toFixed(2) + '/yr</small>' : '/yr') + '</span> <button class="btn ' + (on ? 'line' : 'go') + ' sm" data-add="' + esc2(r.domain) + '" data-price="' + p[0] + '" data-renew="' + p[1] + '">' + (on ? 'In cart ✓' : 'Add to cart') + '</button></div></div>';
+        };
+        out.innerHTML = (avail.length ? '<h2 style="font-size:22px;margin:8px 0 12px">' + avail.length + ' available</h2>' + avail.map(row).join('') : '<p>None of these are free. Try different words or add your city.</p>') +
+          (taken.length ? '<details style="margin-top:18px"><summary class="small muted">' + taken.length + ' taken</summary>' + taken.map(row).join('') + '</details>' : '');
+      })
+      .catch(function (err) { out.innerHTML = '<p class="err">' + esc2(err.message) + '</p>'; });
+  });
+  out.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-add]'); if (!b) return;
+    var d = b.getAttribute('data-add');
+    if (!window.DSCart) return;
+    if (DSCart.has(d)) { DSCart.open(); return; }
+    DSCart.add(d, Number(b.getAttribute('data-price')), Number(b.getAttribute('data-renew')));
   });
 })();
