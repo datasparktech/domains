@@ -78,7 +78,9 @@
     var tries = 0;
     (function confirm() {
       post(API, { action: 'confirm_session', session_id: sid }).then(function (j) {
-        if (j.status === 'registered') {
+        if (j.kind === 'transfer' && (j.status === 'transfer_pending' || j.status === 'needs_manual')) {
+          bodyEl.innerHTML = '<div class="done"><h2>Transfer started for ' + esc(j.domain) + '</h2><p>Payment received and your receipt is on its way. ' + (j.status === 'transfer_pending' ? 'Your current registrar may email you to approve the move; approving speeds it up.' : 'Our team is submitting the transfer now and will email you within one business day.') + ' Most transfers finish within 5 to 7 days, and your website and email keep working.</p><button class="btn" onclick="this.closest(\'dialog\').close()">Done</button></div>';
+        } else if (j.status === 'registered') {
           bodyEl.innerHTML = '<div class="done"><h2>' + esc(j.domain) + ' is yours.</h2><p>Your receipt is on its way' + (j.expires_on ? ', and it\'s registered until <b>' + esc(fmtDate(j.expires_on)) + '</b>' : '') + '.</p><p>Next: <a href="hosting.html">host a website on it</a> (free plan available) or <a href="websites.html">have us build one for $99</a>.</p><button class="btn" onclick="this.closest(\'dialog\').close()">Done</button></div>';
         } else if ((j.status === 'processing' || j.status === 'unpaid') && ++tries < 15) {
           setTimeout(confirm, 2500);
@@ -90,6 +92,24 @@
   } else if (qp.get('cancelled') && qp.get('q')) {
     var note = document.createElement('p'); note.className = 'small muted'; note.style.textAlign = 'center'; note.textContent = 'Checkout cancelled. No payment was taken.';
     var r0 = $('#results'); if (r0 && r0.parentNode) r0.parentNode.insertBefore(note, r0);
+  }
+
+  // transfer-in form
+  var tf = $('#tform');
+  if (tf) {
+    if (qp.get('q')) $('#t-domain').value = qp.get('q');
+    var showT = function () { var d = $('#t-domain').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, ''); var t = d.slice(d.indexOf('.') + 1); var p = window.DS_PRICES && window.DS_PRICES[t]; $('#t-price').textContent = d.indexOf('.') > 0 ? (p ? 'Transfer price: ' + money(p[1]) + ' (includes one extra year).' : 'We can\'t transfer .' + t + ' yet. Email us and we\'ll help.') : ''; };
+    post(API, { action: 'config' }).then(function (j) { window.DS_PRICES = j.prices; showT(); }).catch(function () {});
+    $('#t-domain').addEventListener('input', showT);
+    tf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = $('#t-msg'), btn = $('button[type=submit]', tf); msg.textContent = '';
+      if (!$('#t-agree').checked) { msg.textContent = 'Please tick the box to agree to the terms.'; return; }
+      btn.disabled = true; btn.textContent = 'Opening secure checkout...';
+      post(API, { action: 'transfer_order', domain: $('#t-domain').value, auth_code: $('#t-code').value, name: $('#t-name').value, email: $('#t-email').value, phone: $('#t-phone').value, agree: true })
+        .then(function (j) { location.href = j.url; })
+        .catch(function (err) { msg.textContent = err.message; btn.disabled = false; btn.textContent = 'Continue to payment'; });
+    });
   }
 
   function openCheckout(domain, price, renew) {
@@ -250,4 +270,23 @@
       }).catch(function (e) { hb.innerHTML = '<div class="done"><h2>Almost there</h2><p>' + esc(e.message) + '</p></div>'; });
     }
   }
+})();
+
+// Support ticket form (contact page) -> intake "ticket"
+(function () {
+  var f = document.getElementById('cform'); if (!f) return;
+  var out = f.querySelector('.cmsg');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!f.reportValidity()) return;
+    var btn = f.querySelector('button[type=submit]'); btn.disabled = true; out.textContent = 'Sending...'; out.className = 'cmsg small';
+    fetch('https://toptsrkvtjckqjeiplfa.supabase.co/functions/v1/intake', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'ticket', site: 'domains', _hp: f._hp.value, name: f.name.value, email: f.email.value, topic: f.topic.value, domain: f.domain.value, message: f.msg.value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'Could not send.');
+        f.innerHTML = '<h2>Message sent</h2><p>Your reference is <b>' + j.ref + '</b>. We\'ve emailed you a copy. ' + (j.urgent ? 'Outages are handled the same day.' : 'A real person will reply within 1 business day.') + '</p>';
+      })
+      .catch(function (err) { btn.disabled = false; out.className = 'cmsg small err'; out.textContent = err.message + ' You can also email connect@datasparktech.com.'; });
+  });
 })();

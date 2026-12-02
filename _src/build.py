@@ -106,10 +106,10 @@ def layout(page, title, desc, body, checkout=False):
   <div class="foot">
     <div><a class="brand dark" href="./">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
     <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
-    <div><h4>Help</h4><ul><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
-    <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
+    <div><h4>Help</h4><ul><li><a href="help.html">Help center</a></li><li><a href="https://websites.datasparktech.com/status.html">Service status</a></li><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
+    <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="registration-agreement.html">Registration agreement</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="abuse.html">Report abuse</a></li><li><a href="http://www.icann.org/en/registrars/registrant-rights-responsibilities-en.htm" rel="noopener">Registrant rights (ICANN)</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
   </div>
-  <div class="foot-bot"><span>© <span id="yr">2026</span> DataSpark Tech LLC. Domains registered through Dynadot, an ICANN-accredited registrar.</span><span>Prices in USD.</span></div>
+  <div class="foot-bot"><span>© <span id="yr">2026</span> DataSpark Tech LLC. Domains registered by Global Domain Group LLC (Dynadot), an ICANN-accredited registrar. DataSpark is a reseller.</span><span>Prices in USD.</span></div>
 </div></footer>
 {dlg}
 <script src="assets/app.js?v={V}" defer></script>
@@ -660,7 +660,7 @@ P['transfer.html'] = (f'Transfer your domain to DataSpark Domains from {pr("com"
  f'Move your domain from GoDaddy, Namecheap, Squarespace or any registrar for the renewal price ({pr("com",1)} for .com), including a year added to your registration. Free privacy and human help.',
 f'''<section class="page-head"><div class="wrap split">
   <div><h1>Bring your domain home</h1><p class="lede">Transfer a domain to us for the renewal price of its ending ({pr('com',1)} for .com). That includes a full year added to your registration, so you lose nothing you've already paid for.</p>
-  <a class="btn go" href="contact.html?topic=transfer">Start a transfer</a></div>
+  <a class="btn go" href="#start">Start a transfer</a></div>
   {img(3932728, 'Shop owner on her smartphone at the counter of her flower shop', 1000, 800, eager=True)}
 </div></section>
 
@@ -668,7 +668,7 @@ f'''<section class="page-head"><div class="wrap split">
   <div class="head center"><h2>How a transfer works</h2><p>Most transfers finish in 5 to 7 days. Your website and email keep working the whole time.</p></div>
   <div class="steps">
     <div class="step"><h3>Unlock and get the code</h3><p>At your current registrar, unlock the domain and request the authorization (EPP) code. We'll show you exactly where to click.</p></div>
-    <div class="step"><h3>Send it to us</h3><p>Use the contact form with your domain and code. We start the transfer and send you a payment link for the renewal price of your ending.</p></div>
+    <div class="step"><h3>Enter it and pay</h3><p>Type your domain and code below and pay the renewal price of your ending. That includes a full extra year.</p></div>
     <div class="step"><h3>Approve and relax</h3><p>Approve the confirmation email from your old registrar. We copy your DNS settings so nothing goes down.</p></div>
   </div>
 </div></section>
@@ -681,7 +681,21 @@ f'''<section class="page-head"><div class="wrap split">
     <li>The owner email on the domain must be one you can access, to approve the transfer.</li>
     <li>Transfer fees are non-refundable once the transfer has started, because the registry fee is paid.</li>
   </ul>
-  <a class="btn go" href="contact.html?topic=transfer">Start my transfer</a>
+</div></section>
+
+<section id="start"><div class="wrap narrow">
+  <div class="head center"><h2>Start your transfer</h2><p>Pay securely by card, Apple Pay or Google Pay. We email you within one business day if we need anything.</p></div>
+  <form class="card" id="tform" novalidate>
+    <label for="t-domain">Domain to transfer</label><input id="t-domain" name="domain" type="text" placeholder="yourbusiness.com" required autocapitalize="off" spellcheck="false">
+    <p class="small muted" id="t-price" style="margin:6px 0 0"></p>
+    <label for="t-code">Authorization (EPP) code</label><input id="t-code" name="code" type="text" required autocomplete="off" spellcheck="false">
+    <label for="t-name">Your name</label><input id="t-name" name="name" type="text" required autocomplete="name">
+    <label for="t-email">Email</label><input id="t-email" name="email" type="email" required autocomplete="email">
+    <label for="t-phone">Phone (optional)</label><input id="t-phone" name="phone" type="tel" autocomplete="tel">
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px"><input type="checkbox" id="t-agree" required style="margin-top:3px"><span>I own this domain or am authorized to transfer it, and I agree to the <a href="terms.html" target="_blank">Terms</a> and the <a href="registration-agreement.html" target="_blank">Registration Agreement</a>. Transfer fees are non-refundable once the transfer starts.</span></label>
+    <button class="btn go" type="submit" style="margin-top:16px">Continue to payment</button>
+    <p class="small err" id="t-msg" role="status" aria-live="polite"></p>
+  </form>
 </div></section>
 ''')
 
@@ -732,19 +746,22 @@ P['faq.html'] = ('Questions and answers | DataSpark Domains',
 P['contact.html'] = ('Contact us | DataSpark Domains',
  'Questions about a domain, transfer, business email or website? Email DataSpark Domains and a real person replies within one business day.',
 f'''<section class="page-head"><div class="wrap split">
-  <div><h1>Talk to a real person</h1><p class="lede">Questions, transfers, premium names, email setup or help connecting your domain. We reply within one business day, Monday to Friday.</p>
+  <div><h1>Talk to a real person</h1><p class="lede">Questions, transfers, premium names, email setup or help connecting your domain. We reply within 1 business day (Monday to Friday, 9am to 5pm Central), and the same day if your site is down.</p>
+  <p><a href="help.html">Browse the help center</a> · <a href="https://websites.datasparktech.com/status.html">Service status</a></p>
   <p><b>Email:</b> <a href="mailto:{EMAIL}">{EMAIL}</a><br><b>Based in:</b> Texas, USA (we work with businesses everywhere)</p></div>
-  <form class="card" id="cform" onsubmit="event.preventDefault();var f=this;location.href='mailto:{EMAIL}?subject='+encodeURIComponent('['+f.topic.value+'] '+(f.name.value||'Question'))+'&body='+encodeURIComponent(f.msg.value+'\\n\\n'+f.name.value+'\\n'+f.email.value+'\\n'+(f.domain.value?'Domain: '+f.domain.value:''));">
+  <form class="card form" id="cform" novalidate>
+    <input type="text" name="_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
     <label for="c-name">Your name</label><input id="c-name" name="name" type="text" required autocomplete="name">
     <label for="c-email">Email</label><input id="c-email" name="email" type="email" required autocomplete="email">
-    <label for="c-topic">What can we help with?</label><select id="c-topic" name="topic"><option>General question</option><option>Transfer a domain</option><option>Business email</option><option>Premium domain quote</option><option>Connect my domain</option><option>Website</option><option>Logo or Google profile</option></select>
+    <label for="c-topic">What can we help with?</label><select id="c-topic" name="topic"><option>General question</option><option>Transfer a domain</option><option>Domain</option><option>Business email</option><option>Hosting</option><option>Premium domain quote</option><option>Connect my domain</option><option>Website</option><option>Logo or Google profile</option><option>Billing</option><option>Site is down (urgent)</option></select>
     <label for="c-domain">Domain (if any)</label><input id="c-domain" name="domain" type="text" placeholder="yourbusiness.com">
     <label for="c-msg">Message</label><textarea id="c-msg" name="msg" rows="5" required></textarea>
     <button class="btn go" type="submit" style="margin-top:16px">Send message</button>
-    <p class="small muted" style="margin-top:10px">This opens your email app with the message ready to send. See our <a href="privacy.html">privacy policy</a>.</p>
+    <p class="cmsg small" role="status" aria-live="polite" style="margin-top:10px"></p>
+    <p class="small muted" style="margin-top:6px">You'll get an email with a reference number. Replies within 1 business day, Monday to Friday 9am to 5pm Central; site outages the same day. See our <a href="privacy.html">privacy policy</a>.</p>
   </form>
 </div></section>
-<script>(function(){{var q=new URLSearchParams(location.search),t=q.get('topic')||'',s=document.getElementById('c-topic'),m={{transfer:'Transfer a domain',premium:'Premium domain quote',connect:'Connect my domain',logo:'Logo or Google profile','google-profile':'Logo or Google profile'}};if(t.indexOf('email')===0)s.value='Business email';else if(m[t])s.value=m[t];if(q.get('domain'))document.getElementById('c-domain').value=q.get('domain');if(t.indexOf('email-')===0)document.getElementById('c-msg').value='I\\'d like '+t.replace('email-','').replace('google','Google Workspace').replace('microsoft','Microsoft 365').replace('zoho','Zoho Mail')+' for ___ people.';}})();</script>
+<script>(function(){{var q=new URLSearchParams(location.search),t=q.get('topic')||'',s=document.getElementById('c-topic'),m={{transfer:'Transfer a domain',premium:'Premium domain quote',connect:'Connect my domain',logo:'Logo or Google profile','google-profile':'Logo or Google profile',down:'Site is down (urgent)'}};if(t.indexOf('email')===0)s.value='Business email';else if(m[t])s.value=m[t];if(q.get('domain'))document.getElementById('c-domain').value=q.get('domain');if(t.indexOf('email-')===0)document.getElementById('c-msg').value='I\\'d like '+t.replace('email-','').replace('google','Google Workspace').replace('microsoft','Microsoft 365').replace('zoho','Zoho Mail')+' for ___ people.';}})();</script>
 ''')
 
 # ---------------- REFUND ----------------
@@ -849,7 +866,7 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Terms of servi
 <section style="padding-top:10px"><div class="wrap narrow legal">
 <p>DataSpark Domains is a service of DataSpark Tech LLC, Texas ("we"). These terms cover domains, web hosting and related services you buy at domain.datasparktech.com. By placing an order you agree to them, to our <a href="refund-policy.html">refund policy</a> and <a href="privacy.html">privacy policy</a>.</p>
 <h2>1. Who registers your domain</h2>
-<p>We resell domain registrations through Dynadot, LLC, an ICANN-accredited registrar. The domain is registered with you as the registrant. You also agree to the registrar's registration agreement and to the rules of the registry for your extension, and you acknowledge ICANN's <a href="https://www.icann.org/resources/pages/benefits-2013-09-16-en">Registrant Benefits and Responsibilities</a>.</p>
+<p>We resell domain registrations from Global Domain Group LLC, an ICANN-accredited registrar and Dynadot affiliate. The full <a href="registration-agreement.html">registration agreement</a> applies to every domain. The domain is registered with you as the registrant. You also agree to the registrar's registration agreement and to the rules of the registry for your extension, and you acknowledge ICANN's <a href="https://www.icann.org/resources/pages/benefits-2013-09-16-en">Registrant Benefits and Responsibilities</a>.</p>
 <h2>2. Accurate contact details</h2>
 <p>You must provide accurate name, email, phone and address details and keep them current. Registries may suspend domains with false or outdated details, and you may be asked to verify your email.</p>
 <h2>3. Price and payment</h2>
@@ -884,10 +901,110 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Terms of servi
 </div></section>
 ''')
 
+# ---------------- REGISTRATION AGREEMENT ----------------
+P['registration-agreement.html'] = ('Domain registration agreement | DataSpark Domains',
+ 'The agreement that applies when you register, renew or transfer a domain name through DataSpark Domains, including registrar details and ICANN registrant rights.',
+f'''<section class="page-head"><div class="wrap narrow legal"><h1>Domain registration agreement</h1><p class="muted">Effective {UPDATED}</p></div></section>
+<section style="padding-top:10px"><div class="wrap narrow legal">
+<p>This agreement applies when you register, renew or transfer in a domain name through DataSpark Domains, a service of DataSpark Tech LLC, Texas ("we", "us"). "You" means the registrant: the person or business the domain is registered to. It works together with our <a href="terms.html">terms of service</a>, <a href="refund-policy.html">refund policy</a> and <a href="privacy.html">privacy policy</a>.</p>
+<h2>1. Who the registrar is</h2>
+<p>We are a reseller. Domains you buy through us are registered by <b>Global Domain Group LLC</b>, an ICANN-accredited registrar and affiliate of Dynadot (the "registrar"). You can confirm the sponsoring registrar of any domain with a public lookup at <a href="https://lookup.icann.org/" rel="noopener">lookup.icann.org</a>. We will also tell you the sponsoring registrar of your domain whenever you ask.</p>
+<p>By registering a domain through us you also agree to the registrar's registration agreement and terms of use, published at <a href="https://www.dynadot.com/registration-agreement" rel="noopener">dynadot.com/registration-agreement</a> and <a href="https://www.dynadot.com/terms-of-use" rel="noopener">dynadot.com/terms-of-use</a>, and to the policies of the registry that runs your extension (for example Verisign for .com). Those terms are part of this agreement. We are not ICANN-accredited ourselves.</p>
+<h2>2. Your rights and responsibilities as a registrant</h2>
+<p>ICANN publishes what every registrant is entitled to and responsible for. Please read:</p>
+<ul>
+<li><a href="http://www.icann.org/en/registrars/registrant-rights-responsibilities-en.htm" rel="noopener">ICANN registrant educational information</a></li>
+<li><a href="https://www.icann.org/resources/pages/approved-with-specs-2013-09-17-en#registrant" rel="noopener">Registrants' Benefits and Responsibilities</a></li>
+</ul>
+<h2>3. Accurate contact details (WHOIS)</h2>
+<p>You must give accurate and complete name, postal address, email and phone details for the registrant, and update them within 7 days of any change. ICANN rules require the registrar to verify the registrant email; if you don't confirm it within 15 days the domain can be suspended until you do. Giving false details on purpose, or not answering an inquiry about your details within 15 days, is a material breach and can lead to the domain being suspended or cancelled.</p>
+<p>If you register a domain for someone else (for example, a client), you are still the registrant unless you list them, and you accept responsibility for any harm caused by wrongful use of the domain unless you promptly disclose the actual user's contact details to a party who gives reasonable evidence of harm.</p>
+<h2>4. Privacy, WHOIS publication and data use</h2>
+<p>To register a domain we must share your contact details with the registrar and the registry. They may be published in the public registration data directory (WHOIS / RDAP) to the extent the registry's rules and applicable law require. Where offered, we include free WHOIS privacy, which replaces your public details with the registrar's privacy service. Privacy services follow ICANN's <a href="https://www.icann.org/resources/pages/approved-with-specs-2013-09-17-en#privacy-proxy" rel="noopener">privacy and proxy specification</a>; the provider may reveal your details when required by law, by a court or by ICANN policy, or in response to a credible report of abuse or infringement.</p>
+<p>We, the registrar and the registry use your details to register and manage the domain, to send renewal and account notices, to resolve disputes, and to meet legal and ICANN obligations. Your details may be held in escrow by an ICANN-approved provider so your registration can be restored if the registrar stops operating. You can see and correct your details in your portal. More is in our <a href="privacy.html">privacy policy</a>.</p>
+<h2 id="renew">5. Term, renewal and expiry</h2>
+<p>A domain is registered for the number of years you pay for. Renewal reminders go to the registrant email about one month and one week before expiry, and again within 5 days after expiry. If you turn on auto-renew in your portal, we charge your saved card about 14 days before expiry. If a domain isn't renewed, it stops resolving shortly after expiry; most extensions then allow renewal at the normal price during a grace period of up to about 30 days, followed by a redemption period in which restoring the domain costs an extra fee. After that the domain may be deleted and become available to anyone. Exact periods and fees depend on the extension.</p>
+<h2>6. Transfers</h2>
+<p>Transfers follow ICANN's <a href="https://www.icann.org/resources/pages/transfer-policy-2016-06-01-en" rel="noopener">Transfer Policy</a>. To transfer a domain in, it must be unlocked at the current provider, be more than 60 days past registration or a previous transfer, and you must give us the authorization (EPP) code. A transfer in adds one year to the registration. You can transfer a domain away from us at any time, subject to the same 60-day rules; request the code from your portal or by email. After certain contact changes the registrar may apply a 60-day transfer lock unless you opted out.</p>
+<h2>7. Disputes</h2>
+<p>You agree to be bound by ICANN's <a href="https://www.icann.org/resources/pages/policy-2012-02-25-en" rel="noopener">Uniform Domain Name Dispute Resolution Policy (UDRP)</a> and, where it applies, the Uniform Rapid Suspension system. If a dispute is brought against your domain, the domain may be locked until it is resolved, and the registrar will carry out the decision of the dispute provider or a court.</p>
+<h2>8. Acceptable use and suspension</h2>
+<p>You may not use a domain for spam, phishing, malware, fraud, infringement of others' rights, or anything illegal. We or the registrar may suspend, lock, transfer or cancel a domain to follow the law, a court order, a dispute decision or registry rules, to fix a mistake in registration, or to stop abuse. Report abuse on our <a href="abuse.html">abuse page</a>.</p>
+<h2>9. Changes and fees</h2>
+<p>Prices can change for future renewals. The registrar and registries can change their policies, and those changes apply to your domain. We'll post material changes to this agreement here and update the date above.</p>
+<h2>10. Liability</h2>
+<p>Liability limits in our <a href="terms.html">terms of service</a> apply. Neither we nor the registrar are liable for registry or third-party outages, or for losses caused by your failure to keep your details current or to renew on time.</p>
+<h2>Contact</h2>
+<p>Questions about your registration: <a href="mailto:{EMAIL}">{EMAIL}</a>. We reply within 1 business day.</p>
+</div></section>
+''')
+
+# ---------------- ABUSE ----------------
+P['abuse.html'] = ('Report abuse, phishing or copyright infringement | DataSpark Domains',
+ 'How to report spam, phishing, malware, illegal content or copyright infringement involving a domain or website we register or host.',
+f'''<section class="page-head"><div class="wrap narrow legal"><h1>Report abuse</h1><p class="lede">Tell us about spam, phishing, malware, fraud, illegal content or copyright infringement involving a domain we register or a site we host.</p></div></section>
+<section style="padding-top:10px"><div class="wrap narrow legal">
+<h2>How to report</h2>
+<p>Email <a href="mailto:{EMAIL}?subject=Abuse%20report">{EMAIL}</a> with "Abuse report" in the subject. Please include:</p>
+<ul><li>the domain name or full web address</li><li>what kind of abuse it is (phishing, malware, spam, fraud, infringement or other)</li><li>evidence such as screenshots, email headers or links</li><li>your name and how to reach you</li></ul>
+<p>We acknowledge abuse reports within 1 business day and act on clear phishing or malware the same day where we can. We may suspend a domain or site, ask the owner to fix the problem, or pass the report to the registrar, Global Domain Group LLC (a Dynadot affiliate), which also accepts reports at <a href="mailto:abuse@dynadot.com">abuse@dynadot.com</a>.</p>
+<h2>Copyright notices (DMCA)</h2>
+<p>If content on a site we host infringes your copyright, send a notice to <a href="mailto:{EMAIL}?subject=DMCA%20notice">{EMAIL}</a> containing:</p>
+<ol><li>your physical or electronic signature;</li><li>the copyrighted work you say is infringed;</li><li>the web address of the material you want removed;</li><li>your address, phone and email;</li><li>a statement that you believe in good faith the use isn't authorized by the owner, its agent or the law; and</li><li>a statement, under penalty of perjury, that your notice is accurate and you are the owner or authorized to act for the owner.</li></ol>
+<p>We remove or disable access to material that is the subject of a valid notice and tell the site owner, who can send a counter-notice. We end the accounts of repeat infringers. Domain-name disputes (someone registered a name that matches your trademark) go through ICANN's <a href="https://www.icann.org/resources/pages/policy-2012-02-25-en" rel="noopener">UDRP</a>, not this process.</p>
+<h2>Requests for registrant contact details</h2>
+<p>If you have reasonable evidence that a domain registered through us is causing you harm, you can ask for the registrant's contact details. Send the evidence to {EMAIL}; we review requests and respond within 7 days.</p>
+<h2>Law enforcement</h2>
+<p>Law enforcement requests can be sent to the same address. Please include your agency, case reference and the legal basis for the request.</p>
+</div></section>
+''')
+
+# ---------------- HELP CENTER ----------------
+PORTAL = 'https://websites.datasparktech.com/portal/#domains'
+HELP = [
+ ('Getting started', 'start', [
+  ('Sign in to your portal', f'Go to <a href="{PORTAL}">websites.datasparktech.com/portal</a> and enter the email you used at checkout. We email you a one-time sign-in link; there is no password to remember. Everything you buy from DataSpark (domains, hosting, email, websites) shows up there.'),
+  ('Find a domain you bought', 'In the portal, open <b>Domains</b>. Each domain shows its expiry date, auto-renew status and a <b>Manage</b> button. If a domain is missing, make sure you signed in with the same email used at checkout, or <a href="contact.html">send us a ticket</a>.'),
+ ]),
+ ('Domains', 'domains', [
+  ('Point my domain to a website', 'Open <b>Domains → Manage → DNS</b>. To use a site we host, choose our hosting and we add the records for you. For another host, add the records they give you: usually an <b>A record</b> for <code>@</code> with their IP address and a <b>CNAME</b> for <code>www</code>. Changes usually work within an hour and can take up to 48 hours worldwide.'),
+  ('Use my own nameservers', 'If your website or email provider asks you to change nameservers (for example Cloudflare), open <b>Domains → Manage → Nameservers</b> and enter at least two. While custom nameservers are set, DNS records, URL forwarding and email forwarding are managed at that provider, not in our portal.'),
+  ('Forward my domain to another web address', 'Open <b>Domains → Manage → URL forwarding</b>, enter the full address (for example <code>https://facebook.com/yourbusiness</code>) and save. Choose permanent (301) if the move is for good, or temporary (302) if it isn\'t.'),
+  ('Forward email to my existing inbox', 'Open <b>Domains → Manage → Email forwarding</b>. Add up to 10 addresses such as <code>hello@yourbusiness.com</code> and the inbox each should go to, like your Gmail. Forwarding is free and only receives mail; to send as your domain, add <a href="email.html">business email</a>.'),
+  ('Turn auto-renew on or off', 'Open <b>Domains → Manage</b> and tick <b>Auto-renew</b>. The first time, we ask you to save a card with Stripe (nothing is charged then). We charge the renewal price about 14 days before expiry and email you a receipt. Untick it any time to stop.'),
+  ('What happens if my domain expires', 'It stops working shortly after the expiry date. Most extensions can still be renewed at the normal price for up to about 30 days, then there is a redemption period where restoring costs extra. After that anyone can register it. See the <a href="registration-agreement.html#renew">registration agreement</a> for details.'),
+  ('Keep my personal details private', 'WHOIS privacy is included free on extensions that allow it and is turned on automatically, so your name, address and phone are hidden from public lookups. Your details still need to be accurate, because the registrar must be able to reach you.'),
+ ]),
+ ('Transfers', 'transfers', [
+  ('Transfer a domain to DataSpark', 'At your current provider, unlock the domain and copy its authorization (EPP) code. Then start the transfer on our <a href="transfer.html#start">transfer page</a>. You pay one year of renewal, which is added to your domain. Approve the confirmation email if your old provider sends one; most transfers finish in 5 to 7 days.'),
+  ('Why a transfer can fail', 'Common reasons: the domain is still locked, the code is wrong or expired, the domain was registered or transferred in the last 60 days, or it has expired. If a transfer fails we retry for free or refund you, whichever you prefer.'),
+  ('Transfer a domain away from us', 'Open <b>Domains → Manage → Transfer out</b> to unlock the domain and get its code, then give the code to your new provider. Domains can\'t move in the first 60 days after registration or a previous transfer.'),
+ ]),
+ ('Email and hosting', 'hosting', [
+  ('Set up business email', 'After you order <a href="email.html">business email</a>, we add the mail (MX) records to your domain for you and email you the sign-in details. If your domain uses outside nameservers, we send you the records to add there.'),
+  ('Upload or move my website', 'On paid <a href="hosting.html">hosting plans</a> we move an existing site for you free. Order a plan, then reply to the welcome email with your current host or a download of your site. Static sites can also be uploaded from your portal.'),
+  ('My site is down', 'First check our <a href="https://websites.datasparktech.com/status.html">status page</a>. If everything there is up, <a href="contact.html?topic=down">send a ticket</a> and pick <b>Site is down (urgent)</b>; outages are handled the same day.'),
+ ]),
+ ('Billing', 'billing', [
+  ('Get a receipt or update my card', 'Stripe emails a receipt for every payment. To change the card on a plan, open <b>Billing</b> in your portal. To change the card used for domain auto-renew, turn auto-renew off and on again and save the new card.'),
+  ('Refunds', 'Domains are non-refundable once registered, renewed or transferred. Failed orders are refunded automatically. New paid hosting plans have a 14-day money-back guarantee. Full details are in our <a href="refund-policy.html">refund policy</a>.'),
+  ('Promo codes', 'If you have a promo code, enter it on the Stripe checkout page by choosing <b>Add promotion code</b>.'),
+ ]),
+]
+P['help.html'] = ('Help center | DataSpark Domains',
+ 'Step-by-step help for domains, DNS, transfers, forwarding, auto-renew, email, hosting and billing at DataSpark.',
+'<section class="page-head"><div class="wrap narrow"><h1>Help center</h1><p class="lede">Short answers for the things people ask most. Still stuck? <a href="contact.html">Send us a ticket</a> and a real person replies within 1 business day (Monday to Friday, 9am to 5pm Central). Site outages are handled the same day.</p>'
+ + '<label for="hq" class="sr">Search help</label><input id="hq" type="search" placeholder="Search help, for example: forwarding" style="width:100%;margin-top:18px;padding:14px 16px;border-radius:12px;border:1px solid #cfd6e4;font:inherit">'
+ + '<p class="small muted" style="margin-top:12px">' + ' · '.join(f'<a href="#{a}">{g}</a>' for g, a, _ in HELP) + '</p></div></section>'
+ + '<section style="padding-top:10px"><div class="wrap narrow" id="helpwrap">'
+ + ''.join(f'<div class="faq-group" id="{a}"><h2>{g}</h2>{faq(items)}</div>' for g, a, items in HELP)
+ + '<p id="hnone" class="muted" hidden>Nothing matched. <a href="contact.html">Ask us instead</a>.</p></div></section>'
+ + "<script>(function(){var q=document.getElementById('hq'),w=document.getElementById('helpwrap'),n=document.getElementById('hnone');q.addEventListener('input',function(){var t=q.value.toLowerCase().trim(),any=false;w.querySelectorAll('.faq-group').forEach(function(g){var vis=0;g.querySelectorAll('details').forEach(function(d){var m=!t||d.textContent.toLowerCase().indexOf(t)>-1;d.hidden=!m;if(m)vis++;if(t&&m)d.open=true;});g.hidden=!vis;if(vis)any=true;});n.hidden=any;});})();</script>")
+
 P['404.html'] = ('Page not found | DataSpark Domains', 'This page does not exist.',
  f'<section class="page-head" style="padding:100px 0"><div class="wrap narrow"><h1>That page wandered off.</h1><p class="lede">But your perfect domain might still be available.</p><div style="margin-top:24px">{search_box()}</div></div></section>')
 
-CHECKOUT_PAGES = {'index.html', 'domains.html'}
+CHECKOUT_PAGES = {'index.html', 'domains.html', 'transfer.html'}
 for name, (title, desc, body, *_) in P.items():
     with open(os.path.join(ROOT, name), 'w') as f:
         f.write(layout(name, title, desc, body, checkout=name in CHECKOUT_PAGES))
