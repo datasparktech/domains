@@ -272,7 +272,7 @@ P['email.html'] = ('Business email on your domain: Zoho, Google Workspace, Micro
 f'''<section class="page-head"><div class="wrap split">
   <div><h1>Business email that builds trust</h1><p class="lede">hello@yourbusiness.com tells customers you're established. Choose your provider and we handle the whole setup, free.</p>
   <a class="btn go" href="#plans">Compare plans</a> <a class="btn line" href="contact.html?topic=email" style="margin-left:8px">Talk to us</a></div>
-  {img(7679638, 'Business owner working on a laptop and phone at her desk', 1000, 800, eager=True)}
+  {img(6621020, 'Shop owner in an apron answering customer email on a laptop in his store', 1000, 800, eager=True)}
 </div></section>
 
 <section id="plans"><div class="wrap">
@@ -300,7 +300,7 @@ f'''<section class="page-head"><div class="wrap split">
     </ul>
     <a class="btn go" href="contact.html?topic=email">Set up my email</a>
   </div>
-  {img(7821760, 'Person reading an email on a laptop next to a potted plant', 1000, 800)}
+  {img(7075408, 'Business inbox open on a laptop with new customer messages', 1000, 800)}
 </div></section>
 
 <section><div class="wrap narrow">
@@ -367,7 +367,7 @@ _T = [(k, _json.load(open(os.path.join(_TD, k + '.json')))) for k in _ORDER if o
 def _tc(k, d):
     th = d['site'].get('theme', {}); h = d['site']['heroImage'].replace('w=1600', 'w=800')
     return f"""<article class="tcard" style="--p:{th.get('primary')};--a:{th.get('accent')};--k:{th.get('dark')}">
- <div class="tstage"><div class="tframe"><div class="tbar"><i></i><i></i><i></i></div><div class="tshot"><img src="{h}" alt="{d.get('seo',{}).get('heroAlt','')}" loading="lazy"><div class="tover"><b>{d['business']['name']}</b><span>{d['business']['tagline']}</span></div></div></div></div>
+ <div class="tstage"><div class="tframe"><div class="tbar"><i></i><i></i><i></i></div><div class="tshot"><img class="real" src="{MAIN}/assets/img/templates/{k}.jpg" alt="The {d.get('templateLabel','')} template home page" width="1200" height="656" loading="lazy"></div></div></div>
  <div class="tbody"><small>{d.get('templateIndustry','')}</small><h3>{d.get('templateLabel','')}</h3><p>{d['business']['description']}</p>
  <div class="tctas"><a class="btn line sm" href="{MAIN}/templates/{k}/" target="_blank" rel="noopener">Live preview</a><a class="btn go sm" href="{MAIN}/templates.html#use-{k}">Use this template</a></div></div></article>"""
 TPL_STYLE = """<style>
@@ -377,7 +377,7 @@ TPL_STYLE = """<style>
 .tframe{background:#fff;border-radius:10px 10px 0 0;overflow:hidden;transform:rotateX(14deg) rotateY(-12deg);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 28px 50px -18px rgba(0,0,0,.55)}
 .tcard:hover .tframe,.tcard:focus-within .tframe{transform:rotateX(3deg) rotateY(-2deg) translateY(-6px)}
 .tbar{display:flex;gap:5px;padding:7px 9px;background:#f1f3f6}.tbar i{width:7px;height:7px;border-radius:50%;background:#cfd5dd}
-.tshot{position:relative;height:230px}.tshot img{width:100%;height:100%;object-fit:cover}
+.tshot{position:relative;height:230px;overflow:hidden}.tshot img{width:100%;height:100%;object-fit:cover;object-position:top center}
 .tover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.72))}.tover b{font-size:18px}.tover span{font-size:12px;opacity:.9}
 .tbody{padding:22px;display:flex;flex-direction:column;gap:8px;flex:1}.tbody small{color:var(--go);font-weight:700}.tbody h3{margin:0}.tbody p{margin:0;color:var(--ink2);font-size:15px}
 .tctas{display:flex;gap:10px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
