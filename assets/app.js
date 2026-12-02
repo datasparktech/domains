@@ -41,7 +41,8 @@
         res.innerHTML = '<p class="err">Search is taking a short break. Please try again in a few minutes, or email <a href="mailto:domains@datasparktech.com">domains@datasparktech.com</a> and we\'ll check it for you.</p>'; return;
       }
       res.innerHTML = j.results.map(function (r, i) {
-        var right = r.available ? '<span class="p">' + money(r.price) + '/yr</span> <button class="btn go sm" data-buy="' + esc(r.domain) + '" data-price="' + r.price + '">Add to cart</button>'
+        var right = r.available ? '<span class="p">' + money(r.price) + (r.renew && r.renew !== r.price ? ' first year<small class="rn">renews ' + money(r.renew) + '/yr</small>' : '/yr') + '</span> <button class="btn go sm" data-buy="' + esc(r.domain) + '" data-price="' + r.price + '" data-renew="' + (r.renew || r.price) + '">Add to cart</button>'
+          : r.unsupported ? '<a class="btn line sm" href="contact.html?topic=quote&domain=' + encodeURIComponent(r.domain) + '">Ask for a quote</a>'
           : r.premium ? '<a class="btn line sm" href="contact.html?topic=premium&domain=' + encodeURIComponent(r.domain) + '">Request a quote</a>'
           : '<span class="taken">Taken</span>';
         var tag = r.available ? (i === 0 ? 'Available now' : 'Also available') : r.premium ? 'Premium name' : 'Already registered';
@@ -52,7 +53,7 @@
   if (res) {
     var pre = new URLSearchParams(location.search).get('q');
     if (pre) { var inp = $('#search input'); if (inp) inp.value = pre; search(pre); }
-    res.addEventListener('click', function (e) { var b = e.target.closest('[data-buy]'); if (b) openCheckout(b.getAttribute('data-buy'), Number(b.getAttribute('data-price'))); });
+    res.addEventListener('click', function (e) { var b = e.target.closest('[data-buy]'); if (b) openCheckout(b.getAttribute('data-buy'), Number(b.getAttribute('data-price')), Number(b.getAttribute('data-renew'))); });
   }
 
   // contact page prefill
@@ -91,10 +92,12 @@
     var r0 = $('#results'); if (r0 && r0.parentNode) r0.parentNode.insertBefore(note, r0);
   }
 
-  function openCheckout(domain, price) {
+  function openCheckout(domain, price, renew) {
+    renew = renew || price;
+    var cost = function (y) { return Math.round((price + renew * (y - 1)) * 100) / 100; };
     var body = $('#coBody');
     body.innerHTML =
-      '<h2 id="coT">' + esc(domain) + '</h2><div class="muted small">' + money(price) + ' per year · free WHOIS privacy · non-refundable once registered</div>' +
+      '<h2 id="coT">' + esc(domain) + '</h2><div class="muted small">' + money(price) + (renew !== price ? ' first year, then ' + money(renew) + '/yr' : ' per year') + ' · free WHOIS privacy · non-refundable once registered</div>' +
       '<form id="cf" novalidate>' +
       '<div class="f2"><div><label for="f_name">Full name</label><input id="f_name" type="text" autocomplete="name" required></div>' +
       '<div><label for="f_email">Email</label><input id="f_email" type="email" autocomplete="email" required></div></div>' +
@@ -104,7 +107,7 @@
       '<div class="f2"><div><label for="f_city">City</label><input id="f_city" type="text" autocomplete="address-level2" required></div>' +
       '<div class="f2" style="gap:8px"><div><label for="f_state">State</label><input id="f_state" type="text" autocomplete="address-level1" required></div><div><label for="f_zip">ZIP</label><input id="f_zip" type="text" autocomplete="postal-code" required></div></div></div>' +
       '<p class="small muted" style="margin:6px 0 0">Registries require the owner\'s details. Privacy keeps them out of public WHOIS.</p>' +
-      '<label for="f_years">Register for</label><select id="f_years">' + [1, 2, 3, 5].map(function (y) { return '<option value="' + y + '">' + y + ' year' + (y > 1 ? 's' : '') + ' - ' + money(price * y) + '</option>'; }).join('') + '</select>' +
+      '<label for="f_years">Register for</label><select id="f_years">' + [1, 2, 3, 5].map(function (y) { return '<option value="' + y + '">' + y + ' year' + (y > 1 ? 's' : '') + ' - ' + money(cost(y)) + '</option>'; }).join('') + '</select>' +
       '<div class="addon"><label><input type="checkbox" id="f_mail"> Add business email (billed monthly, free setup)</label>' +
       '<div class="row" id="mailrow" hidden><select id="f_prov" aria-label="Email provider">' + Object.keys(EMAIL).map(function (k) { return '<option value="' + k + '">' + EMAIL[k][0] + ' - $' + EMAIL[k][1] + '/user/mo</option>'; }).join('') + '</select>' +
       '<select id="f_users" aria-label="Mailboxes">' + [1, 2, 3, 4, 5, 10].map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></div>' +
@@ -114,7 +117,7 @@
       '<p class="err" id="cerr" role="alert"></p><div id="pp"></div></form>';
     co.showModal();
     var yrs = $('#f_years'), tot = $('#tot');
-    yrs.onchange = function () { tot.textContent = money(price * Number(yrs.value)); };
+    yrs.onchange = function () { tot.textContent = money(cost(Number(yrs.value))); };
     $('#f_mail').onchange = function () { $('#mailrow').hidden = $('#mailnote').hidden = !this.checked; };
     function collect() {
       var v = function (id) { return $('#' + id).value.trim(); };

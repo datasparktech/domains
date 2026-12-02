@@ -139,7 +139,8 @@ section.ink .ticks li{color:#d4dceb}
 .res.first{border:2px solid var(--go);background:#fbfffd}
 .res .d{font:600 19px var(--body);word-break:break-all}
 .res .tag{font-size:13px;color:var(--mute)}
-.res .p{font-weight:700;white-space:nowrap;margin-right:6px}
+.res .p{font-weight:700;white-space:nowrap;margin-right:6px;text-align:right;display:inline-block;vertical-align:middle}
+.res .p .rn{display:block;font-size:12px;font-weight:500;color:#6b7280}
 .res .taken{color:#8a94a6;font-weight:500}
 .skel{height:60px;border-radius:12px;background:linear-gradient(90deg,#eef2f7,#f8fafc,#eef2f7);background-size:200% 100%;animation:sh 1.2s linear infinite;margin-bottom:9px}
 @keyframes sh{to{background-position:-200% 0}}
@@ -196,3 +197,5 @@ input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;bo
 #pp{margin-top:14px;min-height:50px}
 .done{text-align:center;padding:10px 0}
 @media (max-width:560px){.f2{grid-template-columns:1fr}}
+
+.table.prices tr.grp th{background:#f4f1fb;color:#3b2a7a;font-size:13px;text-align:left;padding:10px 12px}

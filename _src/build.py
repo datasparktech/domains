@@ -42,7 +42,35 @@ NAV = [('domains.html', 'Domains'), ('hosting.html', 'Hosting'), ('email.html', 
 def search_box(idn='', big=True):
     return f'''<form class="search" role="search"{f' id="{idn}"' if idn else ''}><label class="sr" for="q{idn}">Find a domain</label><input id="q{idn}" type="text" placeholder="yourbusiness.com" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="submit">Search</button></form>'''
 
-TLDS = '<div class="tlds"><span class="tld"><b>.com</b> $19.99</span><span class="tld"><b>.net</b> $19.99</span><span class="tld"><b>.org</b> $19.99</span><span class="tld"><b>.us</b> $19.99</span><span class="tld"><b>.info</b> $19.99</span><span class="tld"><b>.biz</b> $19.99</span><span class="tld"><b>.co</b> / <b>.io</b> priced in search</span></div>'
+# Same table as the domains edge function (first year, renewal). Keep both in step.
+PRICES = {
+ 'com': (17.99, 17.99), 'net': (12.99, 18.99), 'org': (12.99, 17.99), 'co': (9.99, 37.99), 'us': (8.99, 12.99), 'io': (39.99, 64.99),
+ 'xyz': (4.99, 19.99), 'info': (7.99, 28.99), 'biz': (6.99, 24.99), 'me': (6.99, 22.99), 'dev': (18.99, 18.99), 'app': (19.99, 19.99),
+ 'page': (16.99, 16.99), 'pro': (7.99, 28.99), 'llc': (16.99, 41.99), 'online': (5.99, 35.99), 'site': (5.99, 32.99), 'website': (5.99, 27.99),
+ 'space': (5.99, 27.99), 'shop': (5.99, 38.99), 'store': (6.99, 49.99), 'tech': (12.99, 59.99), 'cloud': (7.99, 27.99), 'blog': (7.99, 27.99),
+ 'club': (4.99, 21.99), 'live': (5.99, 38.99), 'life': (6.99, 41.99), 'world': (6.99, 44.99), 'agency': (7.99, 34.99), 'studio': (17.99, 49.99),
+ 'design': (8.99, 55.99), 'business': (6.99, 25.99), 'company': (6.99, 25.99), 'group': (10.99, 29.99), 'services': (13.99, 41.99),
+ 'solutions': (7.99, 38.99), 'consulting': (27.99, 52.99), 'digital': (6.99, 41.99), 'marketing': (10.99, 41.99), 'media': (9.99, 48.99),
+ 'photography': (10.99, 39.99), 'restaurant': (19.99, 69.99), 'cafe': (9.99, 55.99), 'salon': (16.99, 59.99), 'fitness': (10.99, 41.99),
+ 'health': (8.99, 72.99), 'construction': (13.99, 41.99), 'events': (14.99, 59.99), 'academy': (17.99, 52.99), 'church': (11.99, 59.99), 'homes': (4.99, 19.99),
+}
+def pr(t, i=0): return f"${PRICES[t][i]:.2f}"
+TLDS = '<div class="tlds">' + ''.join(f'<span class="tld"><b>.{t}</b> {pr(t)}</span>' for t in ['com', 'net', 'org', 'co', 'us', 'xyz', 'io']) + '<span class="tld"><a href="domains.html#prices">All 50 prices</a></span></div>'
+PRICE_GROUPS = [
+ ('The classics', [('com', 'Almost every business. The one customers type first.'), ('net', 'A strong backup when the .com is taken.'), ('org', 'Nonprofits, clubs, churches and community groups.'), ('us', 'American businesses (US presence required).'), ('info', 'Guides and information sites.'), ('biz', 'Businesses that want "business" in the name.')]),
+ ('Startups and tech', [('co', 'Short, brandable startup names.'), ('io', 'Software and tech products.'), ('dev', 'Developers and apps (HTTPS only).'), ('app', 'Mobile and web apps (HTTPS only).'), ('tech', 'Tech companies and gadgets.'), ('cloud', 'Cloud and SaaS services.'), ('xyz', 'Cheap, flexible and memorable.')]),
+ ('Your trade', [('restaurant', None), ('cafe', None), ('salon', None), ('fitness', None), ('health', None), ('construction', None), ('photography', None), ('events', None), ('church', None), ('academy', None), ('homes', None), ('consulting', None)]),
+ ('Business and brand', [('llc', 'Show you\'re a registered company.'), ('company', None), ('business', None), ('group', None), ('services', None), ('solutions', None), ('agency', None), ('studio', None), ('design', None), ('digital', None), ('marketing', None), ('media', None)]),
+ ('Online and personal', [('online', None), ('site', None), ('website', None), ('space', None), ('shop', 'Online stores.'), ('store', 'Online stores.'), ('blog', None), ('me', 'Personal sites and portfolios.'), ('pro', 'Licensed professionals.'), ('page', None), ('club', None), ('live', None), ('life', None), ('world', None)]),
+]
+def price_rows():
+    out = []
+    for g, items in PRICE_GROUPS:
+        out.append(f'<tr class="grp"><th colspan="4">{g}</th></tr>')
+        for t, note in items:
+            f, r = PRICES[t]
+            out.append(f'<tr><td><b>.{t}</b></td><td>{note or ""}</td><td class="num">${f:.2f}</td><td class="num">${r:.2f}</td></tr>')
+    return ''.join(out)
 
 def layout(page, title, desc, body, checkout=False):
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == page else ""}>{t}</a>' for h, t in NAV)
@@ -99,25 +127,25 @@ P = {}
 
 # ---------------- HOME ----------------
 P['index.html'] = ('DataSpark Domains: domains, business email and websites for small businesses',
- 'Register your business domain for $19.99/yr with free privacy, add business email from Zoho, Google or Microsoft, and get a $99 website. Real people in Texas set it up for you.',
+ f'Register your business domain from {pr("com")}/yr for .com, with free privacy, add business email from Zoho, Google or Microsoft, and get a $99 website. Real people in Texas set it up for you.',
 f'''<section class="hero"><div class="wrap hero-grid">
   <div>
     <h1>Your business name, online today.</h1>
-    <p class="lede">Find the perfect domain for $19.99 a year. We include privacy, set up your email and can build the website too, so you can get back to running your business.</p>
+    <p class="lede">Find the perfect domain: .com is {pr('com')} a year, and 50 other endings start at {pr('xyz')}. We include privacy, set up your email and can build the website too, so you can get back to running your business.</p>
     {search_box()}
     {TLDS}
   </div>
   <div class="hero-photo">
     {img(39910848, 'Cafe owner in an apron holding a We are open sign inside his shop', 900, 1125, eager=True)}
     <div class="tag-card a"><span class="dot"></span><span>mainstreetcafe.com<small>Registered · privacy on</small></span></div>
-    <div class="tag-card b">$19.99/yr, no teaser pricing</div>
+    <div class="tag-card b">.com {pr('com')}/yr, same price to renew</div>
   </div>
 </div></section>
 
 <section><div class="wrap">
   <div class="head center"><h2>Everything you need to get online</h2><p>Start with a name. Add what you need, when you need it. Every product is set up by our team, not left to you.</p></div>
   <div class="grid g4">
-    <a class="card" href="domains.html" style="text-decoration:none;color:inherit">{ico('globe')}<h3>Domain names</h3><p>.com, .net, .org and more for $19.99/yr, with free privacy and DNS.</p></a>
+    <a class="card" href="domains.html" style="text-decoration:none;color:inherit">{ico('globe')}<h3>Domain names</h3><p>.com for {pr('com')}/yr and 50 other endings, with free privacy and DNS.</p></a>
     <a class="card" href="email.html" style="text-decoration:none;color:inherit">{ico('mail')}<h3>Business email</h3><p>you@yourbusiness.com on Zoho, Google Workspace or Microsoft 365.</p></a>
     <a class="card" href="websites.html" style="text-decoration:none;color:inherit">{ico('layout')}<h3>Websites</h3><p>A simple, professional site for $99, built and launched for you.</p></a>
     <a class="card" href="hosting.html" style="text-decoration:none;color:inherit">{ico('shield')}<h3>Web hosting</h3><p>Free static hosting, or your domain and WordPress from $5/mo, with free SSL.</p></a>
@@ -141,7 +169,7 @@ f'''<section class="hero"><div class="wrap hero-grid">
     <h2>Real people. No upsell maze.</h2>
     <p class="lede" style="margin-top:14px">Big registrars make money on add-ons you didn't ask for. We keep it simple: one fair price, the useful extras included, and a small team in Texas who answers your email.</p>
     <ul class="ticks">
-      <li>Same price every year. No $0.99 first year that jumps at renewal.</li>
+      <li>Renewal prices shown before you buy. .com is the same price every year.</li>
       <li>WHOIS privacy, DNS and email forwarding included free.</li>
       <li>Free setup help: we point your domain at your site or email.</li>
       <li>Your domain, in your name. Leave any time with a free transfer code.</li>
@@ -181,7 +209,7 @@ f'''<section class="hero"><div class="wrap hero-grid">
    ('Who actually registers my domain?', 'DataSpark Domains is a service of DataSpark Tech LLC. We register domains through Dynadot, an ICANN-accredited registrar, with you listed as the owner.'),
    ('Is privacy really free?', 'Yes. WHOIS privacy is included on every domain where the extension allows it, so your home address and phone stay out of public lookups.'),
    ('Can I get a refund on a domain?', 'Domain registrations are final once registered, because the registry fee is paid immediately. If a registration fails, you are refunded automatically. See our <a href="refund-policy.html">refund policy</a>.'),
-   ('Does it auto-renew?', 'No surprise charges. We email you 30 and 7 days before your domain expires with a link to renew at the same price.'),
+   ('Does it auto-renew?', 'No surprise charges. We email you 30 and 7 days before your domain expires with a link to renew at the renewal price you saw when you bought it.'),
   ])}
   <p style="text-align:center;margin-top:24px"><a class="btn sun" href="faq.html">See all questions</a></p>
   </div>
@@ -191,8 +219,8 @@ f'''<section class="hero"><div class="wrap hero-grid">
 ''', True)
 
 # ---------------- DOMAINS ----------------
-P['domains.html'] = ('Domain names for $19.99/yr with free privacy | DataSpark Domains',
- 'Search and register .com, .net, .org, .us, .info and .biz domains for $19.99 a year. Free WHOIS privacy, DNS, URL and email forwarding, and renewal reminders.',
+P['domains.html'] = (f'Domain names from {pr("xyz")} with free privacy | DataSpark Domains',
+ f'Search and register .com ({pr("com")}/yr), .net, .org, .co, .us and 45 more domain endings. Free WHOIS privacy, DNS, URL and email forwarding, and renewal reminders.',
 f'''<section class="page-head" id="search"><div class="wrap">
   <h1>Find your domain</h1>
   <p class="lede">Type a business name or idea. We'll check .com and the other popular endings at once.</p>
@@ -201,18 +229,10 @@ f'''<section class="page-head" id="search"><div class="wrap">
 </div></section>
 
 <section><div class="wrap">
-  <div class="head"><h2>Simple, honest pricing</h2><p>The price you pay to register is the price you pay to renew. Prices are per year, in US dollars.</p></div>
-  <div class="scroll-x"><table class="table">
-    <thead><tr><th>Extension</th><th>Best for</th><th>Register</th><th>Renew</th><th>Transfer in</th></tr></thead>
-    <tbody>
-      <tr><td><b>.com</b></td><td>Almost every business. The one customers type first.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
-      <tr><td><b>.net</b></td><td>A strong backup when the .com is taken.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
-      <tr><td><b>.org</b></td><td>Nonprofits, clubs, churches and community groups.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
-      <tr><td><b>.us</b></td><td>American businesses that want a local feel.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
-      <tr><td><b>.info</b></td><td>Guides, information sites and side projects.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
-      <tr><td><b>.biz</b></td><td>Businesses that want "business" in the name.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
-      <tr><td><b>.co</b>, <b>.io</b></td><td>Startups and tech brands.</td><td colspan="3">Shown live in search (registry prices are higher)</td></tr>
-    </tbody>
+  <div class="head" id="prices"><h2>Prices for every ending</h2><p>Per year, in US dollars. Some endings have a lower first-year price set by the registry; we show the renewal price right next to it so there are no surprises. Transfers in cost the renewal price and add a year.</p></div>
+  <div class="scroll-x"><table class="table prices">
+    <thead><tr><th>Extension</th><th>Best for</th><th>First year</th><th>Renews at</th></tr></thead>
+    <tbody>{price_rows()}</tbody>
   </table></div>
   <p class="small muted" style="margin-top:12px">Premium names set by the registry are priced individually: <a href="contact.html?topic=premium">request a quote</a>. Domain registrations are non-refundable; see the <a href="refund-policy.html">refund policy</a>.</p>
 </div></section>
@@ -243,7 +263,7 @@ f'''<section class="page-head" id="search"><div class="wrap">
   </div>
   {img(5410081, 'Florist checking an online order on a tablet in her flower shop', 1000, 800)}
 </div></section>
-{band('Already own a domain somewhere else?', 'Move it to us for $19.99. That includes a full year added to your registration.', 'Transfer a domain', 'transfer.html', 'sun')}
+{band('Already own a domain somewhere else?', f'Move it to us for the renewal price (.com {pr("com",1)}). That includes a full year added to your registration.', 'Transfer a domain', 'transfer.html', 'sun')}
 ''', True)
 
 # ---------------- EMAIL ----------------
@@ -332,7 +352,7 @@ f'''<section class="page-head"><div class="wrap split">
     <li>The $99 covers the website build. If you withdraw before approving your preview, it's refunded.</li>
     <li>After launch, hosting and support continue on the Care plan at $39/month with a 12-month minimum, as described in our <a href="{MAIN}/terms.html">website terms</a>.</li>
     <li>The domain is free for the first year as long as you stay on the plan. If the plan is cancelled before 12 months, the domain is billed at $30.</li>
-    <li>Domain registrations are non-refundable once registered. Renewals after the first year are $19.99/yr.</li>
+    <li>Domain registrations are non-refundable once registered. Renewals are charged at the renewal price shown for that ending when you bought it (for example, .com renews at {pr('com',1)}/yr).</li>
   </ul>
 </div></section>
 {band('Let\'s get your business online.', 'Tell us about your business in a 10-minute form. We\'ll do the rest.', 'Get my free preview', MAIN + '/preview.html', 'sun')}
@@ -512,7 +532,7 @@ P['hosting.html'] = ('Web hosting from $0: static and WordPress hosting with fre
     <div class="card">{ico('chat')}<h3>Real human support</h3><p>Email a real person who can actually fix things. Business and Pro get same-day answers.</p></div>
     <div class="card">{ico('swap')}<h3>Free site moves</h3><p>Coming from GoDaddy, Bluehost or anywhere else? On paid plans we move your site for you.</p></div>
     <div class="card">{ico('layout')}<h3>Upload and go</h3><p>Drop a ZIP of your site in the portal and it's live in seconds. Update it the same way any time.</p></div>
-    <div class="card">{ico('tag')}<h3>Honest pricing</h3><p>The price you see is the price you renew at. No teaser rates, no hidden fees, cancel any time.</p></div>
+    <div class="card">{ico('tag')}<h3>Honest pricing</h3><p>The renewal price is shown next to every domain before you buy. No hidden fees, cancel any time.</p></div>
   </div>
 </div></section>
 
@@ -536,7 +556,7 @@ P['hosting.html'] = ('Web hosting from $0: static and WordPress hosting with fre
    ('What if I want a refund?', 'New paid plans can be refunded in full within 14 days of the first payment. Just email us. After that you can cancel any time and keep your plan until the end of the period you paid for.'),
   ])}
 </div></section>
-{band('Need a domain first?', 'Domains are $19.99/yr with free privacy, and connect to your hosting for free.', 'Find a domain', 'domains.html', 'sun')}
+{band('Need a domain first?', f'.com is {pr("com")}/yr with free privacy, and connect to your hosting for free.', 'Find a domain', 'domains.html', 'sun')}
 <dialog id="hd" aria-label="Choose a hosting plan"><div class="dlg"><button class="x" type="button" aria-label="Close">×</button><div id="hdBody"></div></div></dialog>
 ''')
 
@@ -548,8 +568,8 @@ f'''<section class="page-head"><div class="wrap"><h1>All services</h1><p class="
 <section style="padding-top:20px"><div class="wrap">
   <h2 style="font-size:28px;margin-bottom:18px">Domains</h2>
   <div class="grid g3">
-    <div class="card feature">{ico('globe')}<h3>Domain registration</h3><div class="price">$19.99<small> /yr</small></div><p>.com, .net, .org, .us, .info and .biz. Same price at renewal.</p><a class="btn go sm" href="domains.html#search" style="margin-top:16px">Search</a></div>
-    <div class="card feature">{ico('swap')}<h3>Domain transfer</h3><div class="price">$19.99<small> incl. 1 year</small></div><p>Move a domain from GoDaddy, Namecheap or anywhere else. We guide you through it.</p><a class="btn sm" href="transfer.html" style="margin-top:16px">Transfer</a></div>
+    <div class="card feature">{ico('globe')}<h3>Domain registration</h3><div class="price">{pr('com')}<small> /yr .com</small></div><p>Plus .net, .org, .co, .us and 45 more endings from {pr('xyz')}. Renewal prices shown up front.</p><a class="btn go sm" href="domains.html#search" style="margin-top:16px">Search</a></div>
+    <div class="card feature">{ico('swap')}<h3>Domain transfer</h3><div class="price">{pr('com',1)}<small> .com, incl. 1 year</small></div><p>Move a domain from GoDaddy, Namecheap or anywhere else. We guide you through it.</p><a class="btn sm" href="transfer.html" style="margin-top:16px">Transfer</a></div>
     <div class="card feature">{ico('tag')}<h3>Premium names</h3><div class="price">Quote</div><p>Want a name that's taken or registry-premium? We'll check the price and options.</p><a class="btn sm" href="contact.html?topic=premium" style="margin-top:16px">Ask us</a></div>
   </div>
 
@@ -579,10 +599,10 @@ f'''<section class="page-head"><div class="wrap"><h1>All services</h1><p class="
 ''')
 
 # ---------------- TRANSFER ----------------
-P['transfer.html'] = ('Transfer your domain to DataSpark Domains for $19.99 | DataSpark Domains',
- 'Move your domain from GoDaddy, Namecheap, Squarespace or any registrar for $19.99, including a year added to your registration. Free privacy and human help.',
+P['transfer.html'] = (f'Transfer your domain to DataSpark Domains from {pr("com",1)} | DataSpark Domains',
+ f'Move your domain from GoDaddy, Namecheap, Squarespace or any registrar for the renewal price ({pr("com",1)} for .com), including a year added to your registration. Free privacy and human help.',
 f'''<section class="page-head"><div class="wrap split">
-  <div><h1>Bring your domain home</h1><p class="lede">Transfer a domain to us for $19.99. That includes a full year added to your registration, so you lose nothing you've already paid for.</p>
+  <div><h1>Bring your domain home</h1><p class="lede">Transfer a domain to us for the renewal price of its ending ({pr('com',1)} for .com). That includes a full year added to your registration, so you lose nothing you've already paid for.</p>
   <a class="btn go" href="contact.html?topic=transfer">Start a transfer</a></div>
   {img(3932728, 'Shop owner on her smartphone at the counter of her flower shop', 1000, 800, eager=True)}
 </div></section>
@@ -591,7 +611,7 @@ f'''<section class="page-head"><div class="wrap split">
   <div class="head center"><h2>How a transfer works</h2><p>Most transfers finish in 5 to 7 days. Your website and email keep working the whole time.</p></div>
   <div class="steps">
     <div class="step"><h3>Unlock and get the code</h3><p>At your current registrar, unlock the domain and request the authorization (EPP) code. We'll show you exactly where to click.</p></div>
-    <div class="step"><h3>Send it to us</h3><p>Use the contact form with your domain and code. We start the transfer and send you a payment link for $19.99.</p></div>
+    <div class="step"><h3>Send it to us</h3><p>Use the contact form with your domain and code. We start the transfer and send you a payment link for the renewal price of your ending.</p></div>
     <div class="step"><h3>Approve and relax</h3><p>Approve the confirmation email from your old registrar. We copy your DNS settings so nothing goes down.</p></div>
   </div>
 </div></section>
@@ -622,7 +642,7 @@ GROUPS = [
   ('How do I pay?', 'Checkout is processed securely by Stripe. You can pay with any major credit or debit card, Apple Pay or Google Pay. We never see or store your card number.'),
   ('How do I update my card or download invoices?', 'Sign in to your portal at websites.datasparktech.com/portal with the email you used at checkout, then open Billing and click Manage billing.'),
   ('Are domains refundable?', 'No. Domain registrations, renewals and transfers are non-refundable once processed, because the registry fee is paid immediately. If a registration fails, you\'re refunded automatically.'),
-  ('Does my domain auto-renew?', 'No. We email you 30 and 7 days before it expires with a link to renew at the same price.'),
+  ('Does my domain auto-renew?', 'No. We email you 30 and 7 days before it expires with a link to renew at the renewal price you saw when you bought it.'),
   ('What happens if I forget to renew?', 'Most domains have a short grace period after expiry where you can still renew. After that, a restoration fee may apply, and eventually the name can be released.'),
   ('Is the free domain with a website really free?', 'Yes for the first year, as long as you stay on the website plan for 12 months. If the plan is cancelled before then, the domain is billed at $30.'),
  ]),
