@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://domain.datasparktech.com/sitemap.xml
