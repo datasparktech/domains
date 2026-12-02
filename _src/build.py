@@ -373,6 +373,40 @@ P['templates.html'] = ('Free website templates for small businesses | DataSpark 
 """ + band('Want something fully custom instead?', 'Our team builds a site around your brand for $99 with the Care plan.', 'See the $99 offer', 'websites.html', 'sun'))
 
 
+
+# ---------------- SERVERS & SSL (resold via ResellersPanel) ----------------
+SERVERS = {
+ 'vps': ('VPS', 'Your own virtual server with full root access. Great for apps, stores and busy sites.', [
+   ('vps_4', 'VPS 4', 24, ['4 GB RAM', '80 GB disk', '4 TB bandwidth', 'Full root access', 'Choice of Linux OS'], False),
+   ('vps_8', 'VPS 8', 44, ['8 GB RAM', '160 GB disk', '5 TB bandwidth', 'Full root access', 'Choice of Linux OS'], True),
+   ('vps_16', 'VPS 16', 84, ['16 GB RAM', '320 GB disk', '6 TB bandwidth', 'Full root access', 'Choice of Linux OS'], False)]),
+ 'semi': ('Semi-dedicated', 'More power than shared hosting with no server to manage. Unlimited sites on one account.', [
+   ('semi_l', 'Semi-dedicated L', 29, ['Unlimited sites', 'Unlimited disk space', 'Unlimited bandwidth', 'Easy control panel', 'One-click app installs'], True),
+   ('semi_xl', 'Semi-dedicated XL', 45, ['Unlimited sites', 'Unlimited disk space', 'Unlimited bandwidth', 'Extra CPU and memory', 'Priority resources'], False)]),
+ 'dedicated': ('Dedicated', 'A whole physical server just for you. Set up by our team within 1 to 3 business days.', [
+   ('ded_e3', 'Xeon E3', 119, ['4 cores (Xeon E3-1260L v5)', '16 GB DDR4 RAM', '2 x 240 GB SSD', '10 TB traffic'], False),
+   ('ded_d', 'Xeon D', 139, ['8 cores (Xeon D-1541)', '16 GB DDR4 ECC RAM', '2 x 240 GB SSD', '10 TB traffic'], True),
+   ('ded_s6', 'Xeon Scalable', 169, ['6 cores (Xeon 3204)', '16 GB DDR4 ECC RAM', '2 x 240 GB NVMe', '10 TB traffic'], False)]),
+ 'ssl': ('SSL certificates', 'Every plan already includes free SSL. Paid certificates add business validation and a warranty, and cover sites hosted anywhere.', [
+   ('ssl_std', 'Standard SSL', 39, ['Secures one domain and www', 'Trusted by all browsers', 'Issued in minutes after verification', 'Works with any host'], False),
+   ('ssl_wild', 'Wildcard SSL', 149, ['Secures every subdomain', '*.yourdomain.com', 'Trusted by all browsers', 'Works with any host'], True)]),
+}
+def server_card(key, name, price, feats, hot, kind):
+    per = '/year' if kind == 'ssl' else '/month'
+    sub = '1-year certificate' if kind == 'ssl' else f'or ${price * 10}/year (2 months free)'
+    ribbon = '<span class="ribbon">Popular</span>' if hot else ''
+    return (f'<article class="plan srv{" hot" if hot else ""}" data-month="{price}" data-kind="{kind}">{ribbon}<h3>{name}</h3>'
+            f'<div class="pr"><span class="amt">${price}</span><span class="per">{per}</span></div><div class="sub srv-sub">{sub}</div>'
+            f'<button class="btn {"go" if hot else "line"}" type="button" data-product="{key}" data-label="{name}" data-kind="{kind}">Choose {name}</button>'
+            f'<ul class="ticks">' + ''.join(f'<li>{f}</li>' for f in feats) + '</ul></article>')
+SERVERS_HTML = f'''<section id="servers" class="tint"><div class="wrap">
+  <div class="head center"><h2>Need more power?</h2><p>VPS, semi-dedicated and dedicated servers, plus paid SSL certificates. Pay monthly or yearly, and our team handles the setup.</p></div>
+  <div class="switches" style="margin:0 auto 26px"><div class="seg" role="tablist" aria-label="Server type">{''.join(f'<button type="button" role="tab" data-stab="{k}" aria-pressed="{"true" if i == 0 else "false"}">{v[0]}</button>' for i, (k, v) in enumerate(SERVERS.items()))}</div></div>
+  {''.join(f'<div class="stab" data-spanel="{k}"{" hidden" if i else ""}><p class="center" style="color:var(--mute);margin:-8px auto 22px;max-width:640px">{v[1]}</p><div class="plans n{len(v[2])}">' + ''.join(server_card(*p, k) for p in v[2]) + '</div></div>' for i, (k, v) in enumerate(SERVERS.items()))}
+  <p class="center small" style="color:var(--mute);margin-top:18px">Servers are unmanaged unless noted: you get full control, and our team helps with setup questions. Prices in USD; cancel any time from your portal. New paid plans have a 14-day money-back guarantee, except dedicated servers and SSL certificates once they are issued.</p>
+</div></section>
+'''
+
 # ---------------- HOSTING ----------------
 CHK = '<svg viewBox="0 0 20 20" aria-label="Included" role="img"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 NO = '<span class="no" aria-label="Not included">&ndash;</span>'
@@ -427,6 +461,7 @@ HOST_CSS = '''<style>
 .plan:hover{transform:translateY(-4px);box-shadow:0 20px 40px -18px rgba(15,31,51,.35)}
 .plan.hot{border:2px solid var(--go);box-shadow:0 24px 50px -22px rgba(91,46,201,.6)}
 .plan.off{opacity:.55}
+.plans.n2{grid-template-columns:repeat(2,minmax(0,360px));justify-content:center}.plans.n3{grid-template-columns:repeat(3,1fr)}
 .ribbon{position:absolute;top:-13px;left:24px;background:var(--go);color:#fff;font:700 12px var(--body);padding:5px 12px;border-radius:999px}
 .plan h3{margin:0;font-size:22px}.plan .tagline{color:var(--mute);margin:4px 0 16px;font-size:15px}
 .plan .pr{display:flex;align-items:baseline;gap:4px}.plan .amt{font:800 44px var(--display);line-height:1}.plan .per{color:var(--mute);font-weight:600}
@@ -440,8 +475,8 @@ HOST_CSS = '''<style>
 .why{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
 .how .card{position:relative;padding-top:60px}.how .card:before{counter-increment:s;content:counter(s);position:absolute;top:22px;left:26px;width:28px;height:28px;border-radius:50%;background:var(--go);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
-@media (max-width:980px){.plans{grid-template-columns:1fr 1fr}.why,.how{grid-template-columns:1fr}}
-@media (max-width:600px){.plans{grid-template-columns:1fr}}
+@media (max-width:980px){.plans,.plans.n3{grid-template-columns:1fr 1fr}.why,.how{grid-template-columns:1fr}}
+@media (max-width:600px){.plans,.plans.n2,.plans.n3{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.plan{transition:none}}
 </style>'''
 _rows = ''.join(f'<tr><th scope="row" style="font-weight:500">{r}</th>' + ''.join(f'<td{" class=hl" if i == 2 else ""}>{v}</td>' for i, v in enumerate(vals)) + '</tr>' for r, vals in ROWS)
@@ -468,6 +503,7 @@ P['hosting.html'] = ('Web hosting from $0: static and WordPress hosting with fre
   <tbody>{_rows}<tr><th scope="row" style="font-weight:500">Price</th><td>$0</td><td>$5/mo or $50/yr</td><td class="hl">$12/mo or $120/yr</td><td>$25/mo or $250/yr</td></tr></tbody></table></div>
 </div></section>
 
+''' + SERVERS_HTML + f'''
 <section><div class="wrap">
   <div class="head center"><h2>Why host with DataSpark</h2></div>
   <div class="why">
@@ -591,6 +627,7 @@ GROUPS = [
   ('Is the free domain with a website really free?', 'Yes for the first year, as long as you stay on the website plan for 12 months. If the plan is cancelled before then, the domain is billed at $30.'),
  ]),
  ('Hosting', [
+  ('Do you offer VPS or dedicated servers?', 'Yes. VPS from $24/month, semi-dedicated from $29/month and dedicated servers from $119/month, plus paid SSL certificates from $39/year. See the hosting page.'),
   ('What can I host on the static plans?', 'Any site made of HTML, CSS, JavaScript and images, including exports from site builders and frameworks like Astro, Hugo, Next.js static export or Webflow. Upload a ZIP in your portal and it goes live in seconds.'),
   ('Do you host WordPress?', 'Yes. WordPress plans start at $5/month. Our team installs and sets up WordPress for you, usually within one business day, and can move your existing WordPress site for free.'),
   ('Is the free plan really free?', 'Yes. One static site on a free address, with SSL and our global network, no card needed. Connect your own domain from the Starter plan.'),
@@ -648,7 +685,7 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Refund policy<
 <h2>Free domain with a website plan</h2>
 <p>When a domain is included free for the first year with a DataSpark website plan, and the plan is cancelled or ends before 12 months, the domain is billed at $30 for that year. The domain stays registered to you.</p>
 <h2>Web hosting</h2>
-<p>New paid hosting plans come with a <b>14-day money-back guarantee</b>: cancel and ask for a refund within 14 days of your first payment and we refund it in full. After 14 days, and for renewals, payments already made are not refunded, but you can cancel any time and keep your plan until the end of the period you paid for. Upgrades are charged the prorated difference; downgrades take effect as a credit on your next bill. The free plan has no charges to refund.</p>
+<p>New paid hosting plans (website, WordPress, VPS and semi-dedicated) come with a <b>14-day money-back guarantee</b>: cancel and ask for a refund within 14 days of your first payment and we refund it in full. After 14 days, and for renewals, payments already made are not refunded, but you can cancel any time and keep your plan until the end of the period you paid for. Upgrades are charged the prorated difference; downgrades take effect as a credit on your next bill. The free plan has no charges to refund. <b>Dedicated servers and SSL certificates</b> are ordered from the provider specifically for you, so they can't be refunded once the server is provisioned or the certificate is issued.</p>
 <h2>Business email</h2>
 <p>Business email is billed monthly per mailbox. You can cancel any time, and you won't be charged for the following month. Months already paid for are not refunded.</p>
 <h2>Websites and other services</h2>
@@ -757,8 +794,9 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Terms of servi
 <h2 id="hosting">11. Web hosting plans</h2>
 <p><b>Plans and billing.</b> Hosting plans (Free, Starter, Business and Pro) are billed monthly or yearly in advance through Stripe and renew automatically until cancelled. Yearly plans are priced at 10 times the monthly price. Prices may change with 30 days' notice by email.</p>
 <p><b>Cancelling.</b> You can cancel any time from Billing in your portal. Your plan stays active until the end of the period you've paid for, then ends. Static sites are taken offline 7 days after a plan ends; download anything you need before then. WordPress accounts are closed 7 days after the plan ends, and backups are not kept after closure.</p>
-<p><b>Money-back guarantee.</b> New paid hosting plans can be refunded in full within 14 days of the first payment. After that, payments already made are not refunded, except where the law requires. See the <a href="refund-policy.html">refund policy</a>.</p>
+<p><b>Money-back guarantee.</b> New paid hosting plans can be refunded in full within 14 days of the first payment, except dedicated servers once provisioned and SSL certificates once issued. After that, payments already made are not refunded, except where the law requires. See the <a href="refund-policy.html">refund policy</a>.</p>
 <p><b>Static hosting.</b> Static plans host HTML, CSS, JavaScript, images and other files you upload, on Cloudflare's global network. Server-side code (PHP, databases) is not supported on static plans. Upload size and file limits depend on your plan and are shown on the <a href="hosting.html">hosting page</a>. "Unmetered" bandwidth is for normal website traffic; we may contact you or limit a site that disrupts the service for others.</p>
+<p><b>Servers and certificates.</b> VPS, semi-dedicated and dedicated servers and paid SSL certificates are provided through our hosting partner and set up by our team. Servers are unmanaged unless your plan says otherwise: you're responsible for the software, security updates and backups on your server.</p>
 <p><b>WordPress hosting.</b> WordPress plans are provided through our hosting partner and set up by our team, usually within one business day. You're responsible for your WordPress content, themes and plugins, including keeping them updated, unless your plan says otherwise.</p>
 <p><b>Your content.</b> You keep ownership of everything you upload. You're responsible for having the rights to it and for keeping your own copy. You give us permission to store and serve it to provide the service.</p>
 <p><b>Free plan.</b> The free plan hosts one static site on a free address and doesn't include a custom domain. We may remove free sites that are inactive for 12 months (with an email first) or that break these terms.</p>

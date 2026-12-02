@@ -189,12 +189,55 @@
         });
       });
     });
+    // ---------- servers & SSL ----------
+    document.querySelectorAll('[data-stab]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('[data-stab]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        document.querySelectorAll('[data-spanel]').forEach(function (pn) { pn.hidden = pn.dataset.spanel !== b.dataset.stab; });
+      });
+    });
+    function paintServers() {
+      document.querySelectorAll('.plan.srv').forEach(function (c) {
+        if (c.dataset.kind === 'ssl') return;
+        var m = Number(c.dataset.month), y = state.interval === 'year';
+        $('.amt', c).textContent = '$' + (y ? m * 10 : m); $('.per', c).textContent = y ? '/year' : '/month';
+        $('.srv-sub', c).textContent = y ? '$' + (m * 10 / 12).toFixed(2) + '/mo, 2 months free' : 'or $' + (m * 10) + '/year (2 months free)';
+      });
+    }
+    document.querySelectorAll('[data-interval]').forEach(function (b) { b.addEventListener('click', paintServers); });
+    paintServers();
+    document.querySelectorAll('[data-product]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var kind = b.dataset.kind, ssl = kind === 'ssl', card = b.closest('.plan'), m = Number(card.dataset.month), y = !ssl && state.interval === 'year';
+        var price = ssl ? '$' + m + '/year' : '$' + (y ? m * 10 : m) + (y ? '/year' : '/month');
+        hb.innerHTML = '<h2>' + esc(b.dataset.label) + '</h2><div class="muted small">' + price + (kind === 'dedicated' || ssl ? ' · set up by our team' : ' · cancel any time · 14-day money-back guarantee') + '</div>' +
+          '<form id="pf" novalidate><div class="f2"><div><label for="p_name">Full name</label><input id="p_name" autocomplete="name" required></div><div><label for="p_email">Email</label><input id="p_email" type="email" autocomplete="email" required></div></div>' +
+          '<div class="f2"><div><label for="p_biz">Business name</label><input id="p_biz" autocomplete="organization"></div><div><label for="p_dom">' + (ssl ? 'Domain to secure' : 'Domain (optional)') + '</label><input id="p_dom" placeholder="' + (kind === 'ssl' && b.dataset.product === 'ssl_wild' ? '*.yourbusiness.com' : 'yourbusiness.com') + '" autocapitalize="off"' + (ssl ? ' required' : '') + '></div></div>' +
+          (ssl ? '' : '<label for="p_notes">Anything we should know? (operating system, apps, current host)</label><textarea id="p_notes" rows="2"></textarea>') +
+          '<label class="check"><input type="checkbox" id="p_agree" required> <span>I agree to the <a href="terms.html#hosting" target="_blank">terms</a>, <a href="refund-policy.html" target="_blank">refund policy</a> and <a href="terms.html#aup" target="_blank">acceptable use policy</a>.</span></label>' +
+          '<p class="err" id="perr" role="alert"></p><button class="btn go" style="width:100%" type="submit">Continue to secure payment</button><p class="small muted" style="text-align:center">Card, Apple Pay or Google Pay. Processed securely by Stripe.</p></form>';
+        hd.showModal();
+        $('#pf').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var v = function (id) { var el = $('#' + id); return el ? el.value.trim() : ''; }, perr = $('#perr'), go = $('#pf button[type=submit]');
+          if (!v('p_name') || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v('p_email'))) { perr.textContent = 'Please add your name and a valid email.'; return; }
+          if (ssl && !v('p_dom')) { perr.textContent = 'Enter the domain the certificate is for.'; return; }
+          if (!$('#p_agree').checked) { perr.textContent = 'Please accept the terms.'; return; }
+          go.disabled = true; go.textContent = 'One moment…';
+          post(PAY, { action: 'hosting_checkout', product: b.dataset.product, interval: state.interval, name: v('p_name'), email: v('p_email'), business: v('p_biz'), domain: v('p_dom'), move_details: v('p_notes'), agree: true })
+            .then(function (j) { if (j.url) location.href = j.url; else throw new Error(j.error || 'Checkout could not start'); })
+            .catch(function (err) { perr.textContent = err.message; go.disabled = false; go.textContent = 'Try again'; });
+        });
+      });
+    });
+    if (location.hash === '#servers') { var sv = $('#servers'); if (sv) setTimeout(function () { sv.scrollIntoView(); }, 50); }
+
     var wq = new URLSearchParams(location.search).get('welcome');
     if (wq && hd) {
       history.replaceState(null, '', location.pathname);
       hb.innerHTML = '<div class="done"><h2>Setting up your hosting…</h2><div class="skel" style="margin-top:20px"></div></div>'; hd.showModal();
       post(PAY, { action: 'session_status', session_id: wq }).then(function (j) {
-        hb.innerHTML = j.paid ? '<div class="done"><h2>You\'re all set.</h2><p>Your hosting plan is active and a receipt is on its way to <b>' + esc(j.email || 'your inbox') + '</b>. Sign in to your portal with that email to upload your site or connect your domain.</p><a class="btn go" href="https://websites.datasparktech.com/portal/#hosting">Open my portal</a></div>'
+        hb.innerHTML = j.paid ? '<div class="done"><h2>You\'re all set.</h2><p>Your order is confirmed and a receipt is on its way to <b>' + esc(j.email || 'your inbox') + '</b>. Sign in to your portal with that email to upload your site or connect your domain.</p><a class="btn go" href="https://websites.datasparktech.com/portal/#hosting">Open my portal</a></div>'
           : '<div class="done"><h2>Payment pending</h2><p>We\'ll email you as soon as it clears.</p></div>';
       }).catch(function (e) { hb.innerHTML = '<div class="done"><h2>Almost there</h2><p>' + esc(e.message) + '</p></div>'; });
     }
