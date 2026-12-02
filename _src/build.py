@@ -407,7 +407,7 @@ SERVERS = {
    ('ded_e3', 'Xeon E3', 119, ['4 cores (Xeon E3-1260L v5)', '16 GB DDR4 RAM', '2 x 240 GB SSD', '10 TB traffic'], False),
    ('ded_d', 'Xeon D', 139, ['8 cores (Xeon D-1541)', '16 GB DDR4 ECC RAM', '2 x 240 GB SSD', '10 TB traffic'], True),
    ('ded_s6', 'Xeon Scalable', 169, ['6 cores (Xeon 3204)', '16 GB DDR4 ECC RAM', '2 x 240 GB NVMe', '10 TB traffic'], False)]),
- 'ssl': ('SSL certificates', 'Every plan already includes free SSL. Paid certificates add business validation and a warranty, and cover sites hosted anywhere.', [
+ 'ssl': ('SSL certificates', 'Already a DataSpark website or hosting customer? Your SSL is free and renews itself, so there is nothing to buy. Paid certificates are for sites hosted somewhere else, or when you want a wildcard certificate.', [
    ('ssl_std', 'Standard SSL', 39, ['Secures one domain and www', 'Trusted by all browsers', 'Issued in minutes after verification', 'Works with any host'], False),
    ('ssl_wild', 'Wildcard SSL', 149, ['Secures every subdomain', '*.yourdomain.com', 'Trusted by all browsers', 'Works with any host'], True)]),
 }
@@ -419,11 +419,68 @@ def server_card(key, name, price, feats, hot, kind):
             f'<div class="pr"><span class="amt">${price}</span><span class="per">{per}</span></div><div class="sub srv-sub">{sub}</div>'
             f'<button class="btn {"go" if hot else "line"}" type="button" data-product="{key}" data-label="{name}" data-kind="{kind}">Choose {name}</button>'
             f'<ul class="ticks">' + ''.join(f'<li>{f}</li>' for f in feats) + '</ul></article>')
+SERVER_DETAILS = {
+ 'vps': ('What a VPS is', 'A virtual private server is your own slice of a powerful machine, with guaranteed CPU, memory and disk that no one else can use. You get full root access and pick the Linux system, so you can install anything you like.',
+   ['Custom apps, APIs and databases', 'Online stores that outgrew shared hosting', 'Developers who want full control'],
+   ['You want someone else to handle server updates and security (choose Semi-dedicated)']),
+ 'semi': ('What semi-dedicated hosting is', 'Hosting on a server shared with only a few accounts, so each one gets a big, reserved share of the power. It works like regular hosting, with an easy control panel, email accounts and one-click apps, and the server itself is looked after for you.',
+   ['Busy WordPress sites and online stores', 'Agencies hosting many client sites', 'Business email and websites in one place'],
+   ['You need root access or custom server software (choose a VPS)']),
+ 'dedicated': ('What a dedicated server is', 'A whole physical server that is yours alone, with no neighbors sharing the CPU, memory or disks. It suits heavy workloads and anything that needs steady, predictable performance. Our team sets it up with the Linux system you choose.',
+   ['High-traffic sites and large stores', 'Heavy databases, game or media servers', 'Companies with strict performance or compliance needs'],
+   ["You're just starting out (a VPS is far cheaper and can be upgraded later)"]),
+ 'ssl': ('When you need a paid certificate', 'Free SSL already shows the padlock and is included with every DataSpark website and hosting plan. A paid certificate is useful when your site is hosted somewhere that does not provide free SSL, or when you want one wildcard certificate to cover all your subdomains.',
+   ['Sites hosted with another provider without free SSL', 'Many subdomains (shop., app., portal.) under one certificate', 'Internal tools or servers you manage yourself'],
+   ['Your site is hosted with DataSpark (SSL is already free)']),
+}
+def server_detail(k):
+    t, d, good, notfor = SERVER_DETAILS[k]
+    return (f'<div class="sdet"><div><h3>{t}</h3><p>{d}</p></div><div><h4>Great for</h4><ul class="ticks">' + ''.join(f'<li>{x}</li>' for x in good) + '</ul>'
+            f'<h4>Not the best fit if</h4><ul class="nots">' + ''.join(f'<li>{x}</li>' for x in notfor) + '</ul></div></div>')
+SERVER_GUIDE = [
+ ('Website hosting', 'From $0', 'Small business sites, landing pages, WordPress', 'Nothing. We run everything.', '#plans'),
+ ('Semi-dedicated', 'From $29/mo', 'Busy sites, many sites, email in one place', 'Nothing. We look after the server.', 'semi'),
+ ('VPS', 'From $24/mo', 'Custom apps, stores, developers', 'Your software and updates. We help with setup.', 'vps'),
+ ('Dedicated', 'From $119/mo', 'Heavy traffic and big databases', 'Your software and updates. We help with setup.', 'dedicated'),
+]
+HL = ' class="hl"'
+SERVER_CMP = [
+ ('Starting price', ['$0 (paid from $5/mo)', '$29/mo', '$24/mo', '$119/mo']),
+ ('Server power', ['Shared, plenty for most small sites', 'A large reserved share', 'Guaranteed CPU and memory', 'A whole physical server']),
+ ('Root access', ['No', 'No', 'Yes', 'Yes']),
+ ('Control panel', ['Your DataSpark portal or WordPress', 'Yes, with one-click apps', 'No, you work over SSH', 'Optional control panel, or none']),
+ ('Email accounts', ['Add-on from $5/user', 'Included', 'Set up yourself', 'Set up yourself or in the panel']),
+ ('Who maintains the server', ['We do', 'We do', 'You do', 'You do']),
+ ('Free SSL', ['Included', 'Included', 'Free Let&rsquo;s Encrypt, you install it', 'Free Let&rsquo;s Encrypt, you install it']),
+ ('Setup time', ['Minutes', 'Usually within a day', 'Usually within a day', '1 to 3 business days']),
+ ('14-day money-back', ['Yes', 'Yes', 'Yes', 'Until the server is set up']),
+]
+SERVER_FAQ = [
+ ('Which one should I pick?', 'If you have a normal business website, our regular hosting plans above are all you need. Pick semi-dedicated when a site gets busy or you run many sites and want email included, with no server to look after. Pick a VPS when you need root access or custom software. Pick dedicated for heavy, steady workloads. Not sure? Email us what you run and we will recommend one.'),
+ ('What does unmanaged mean?', 'On a VPS or dedicated server you get full control, and you are responsible for installing software, updates and security. We set the server up with the Linux system you choose and answer setup questions. Semi-dedicated is different: the server is maintained for you.'),
+ ('Which operating systems can I choose?', 'Popular Linux systems such as Ubuntu, Debian and AlmaLinux. Tell us your preference when you order (Ubuntu is used if you have none). Windows is not offered.'),
+ ('How fast is setup?', 'Semi-dedicated and VPS accounts are usually ready within one business day, often within minutes. Dedicated servers take 1 to 3 business days because the hardware is prepared for you. Your login details arrive by email.'),
+ ('Can I upgrade later?', 'Yes. Move from a hosting plan to semi-dedicated, from a smaller VPS to a bigger one, or from a VPS to dedicated. Open a request in your portal and our team will plan the move with you.'),
+ ('Are backups included?', 'Semi-dedicated accounts include backups through the control panel. On a VPS or dedicated server, backups are yours to set up, and we can point you to simple options.'),
+ ('Do I get free SSL on a server?', 'Semi-dedicated includes free SSL. On a VPS or dedicated server you can install a free Let&rsquo;s Encrypt certificate yourself, or buy a paid certificate here.'),
+ ('How do billing and cancelling work?', 'Pay monthly, or yearly and get 2 months free. Cancel any time in your portal and keep the service until the end of the period you paid for. New VPS and semi-dedicated plans can be refunded within 14 days; dedicated servers are not refundable once set up, and SSL certificates are not refundable once issued.'),
+ ('A server shows "Sold out". What now?', 'Dedicated servers are real machines and stock changes daily. Pick another model, or email us and we will tell you when it is back.'),
+]
 SERVERS_HTML = f'''<section id="servers" class="tint"><div class="wrap">
-  <div class="head center"><h2>Need more power?</h2><p>VPS, semi-dedicated and dedicated servers, plus paid SSL certificates. Pay monthly or yearly, and our team handles the setup.</p></div>
-  <div class="switches" style="margin:0 auto 26px"><div class="seg" role="tablist" aria-label="Server type">{''.join(f'<button type="button" role="tab" data-stab="{k}" aria-pressed="{"true" if i == 0 else "false"}">{v[0]}</button>' for i, (k, v) in enumerate(SERVERS.items()))}</div></div>
-  {''.join(f'<div class="stab" data-spanel="{k}"{" hidden" if i else ""}><p class="center" style="color:var(--mute);margin:-8px auto 22px;max-width:640px">{v[1]}</p><div class="plans n{len(v[2])}">' + ''.join(server_card(*p, k) for p in v[2]) + '</div></div>' for i, (k, v) in enumerate(SERVERS.items()))}
+  <div class="head center"><h2>Need more power?</h2><p>When a regular hosting plan isn&rsquo;t enough: semi-dedicated hosting, VPS and dedicated servers, plus paid SSL certificates. Pay monthly or yearly, and our team handles the setup.</p></div>
+  <div class="sguide">{''.join(f'<a class="card" href="{"#plans" if h == "#plans" else "#servers"}"{"" if h == "#plans" else f' data-goto="{h}"'}><h3>{n}</h3><b class="from">{pr_}</b><p><span>Best for</span>{bf}</p><p><span>You manage</span>{ym}</p></a>' for n, pr_, bf, ym, h in SERVER_GUIDE)}</div>
+  <div class="switches" style="margin:34px auto 26px"><div class="seg" role="tablist" aria-label="Server type">{''.join(f'<button type="button" role="tab" data-stab="{k}" aria-pressed="{"true" if i == 0 else "false"}">{v[0]}</button>' for i, (k, v) in enumerate(SERVERS.items()))}</div></div>
+  {''.join(f'<div class="stab" data-spanel="{k}"{" hidden" if i else ""}><p class="center" style="color:var(--mute);margin:-8px auto 22px;max-width:640px">{v[1]}</p><div class="plans n{len(v[2])}">' + ''.join(server_card(*p, k) for p in v[2]) + '</div>' + server_detail(k) + '</div>' for i, (k, v) in enumerate(SERVERS.items()))}
   <p class="center small" style="color:var(--mute);margin-top:18px">Servers are unmanaged unless noted: you get full control, and our team helps with setup questions. Prices in USD; cancel any time from your portal. New paid plans have a 14-day money-back guarantee, except dedicated servers and SSL certificates once they are issued.</p>
+</div></section>
+<section><div class="wrap">
+  <div class="head center"><h2>Hosting, semi-dedicated, VPS or dedicated?</h2><p>How the options compare, side by side.</p></div>
+  <div class="cwrap"><table class="ctable scmp"><thead><tr><th scope="col"></th><th scope="col">Website hosting</th><th scope="col" class="hl">Semi-dedicated</th><th scope="col">VPS</th><th scope="col">Dedicated</th></tr></thead>
+  <tbody>{''.join(f'<tr><th scope="row">{r}</th>' + ''.join(f'<td{HL if i == 1 else ""}>{c}</td>' for i, c in enumerate(cells)) + '</tr>' for r, cells in SERVER_CMP)}</tbody></table></div>
+</div></section>
+<section class="tint"><div class="wrap narrow">
+  <div class="head center"><h2>Server and SSL questions</h2></div>
+  {faq(SERVER_FAQ)}
 </div></section>
 '''
 
@@ -579,7 +636,7 @@ f'''<section class="page-head"><div class="wrap"><h1>All services</h1><p class="
     <div class="card">{ico('route')}<h3>DNS hosting</h3><p>Fast, reliable DNS, managed for you.</p></div>
     <div class="card">{ico('arrow')}<h3>URL forwarding</h3><p>Point your domain at any page.</p></div>
     <div class="card">{ico('mail')}<h3>Email forwarding</h3><p>Forward you@domain to your inbox.</p></div>
-    <div class="card">{ico('shield')}<h3>SSL certificate</h3><p>Free HTTPS on sites we host.</p></div>
+    <div class="card">{ico('shield')}<h3>SSL certificate</h3><p>Free and automatic for every DataSpark website and hosting plan. Paid certificates from $39/yr for sites hosted elsewhere.</p></div>
     <div class="card">{ico('bell')}<h3>Renewal reminders</h3><p>Never lose your name by accident.</p></div>
     <div class="card">{ico('swap')}<h3>Transfer out</h3><p>Free unlock and transfer code.</p></div>
     <div class="card">{ico('chat')}<h3>Human support</h3><p>Email a real person in Texas.</p></div>
@@ -661,7 +718,7 @@ GROUPS = [
  ]),
  ('Technical help', [
   ('Can you connect my domain to Shopify, Wix or Squarespace?', 'Yes, free. Tell us where your site is hosted and we\'ll set the right DNS records.'),
-  ('Is SSL included?', 'Free SSL (HTTPS) is included on websites we host. Most other hosts like Shopify or Squarespace also include it.'),
+  ('Is SSL included?', 'Yes. Every DataSpark website (Care, Pro and Template plans) and every hosting plan gets free SSL (HTTPS) that renews automatically, so website clients never need to buy a certificate. Paid certificates are only for sites hosted somewhere else, or when you need a wildcard certificate. Most other hosts like Shopify or Squarespace also include free SSL.'),
   ('How do I move my domain away from you?', 'Email us any time after the first 60 days. We\'ll unlock it and send your transfer code at no charge.'),
   ('How fast do DNS changes work?', 'Usually within minutes, but some internet providers can take up to 24 to 48 hours to see the change.'),
  ]),

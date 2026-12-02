@@ -199,6 +199,7 @@
         document.querySelectorAll('[data-spanel]').forEach(function (pn) { pn.hidden = pn.dataset.spanel !== b.dataset.stab; });
       });
     });
+    document.querySelectorAll('[data-goto]').forEach(function (a) { a.addEventListener('click', function () { var t = document.querySelector('[data-stab="' + a.dataset.goto + '"]'); if (t) t.click(); }); });
     function paintServers() {
       document.querySelectorAll('.plan.srv').forEach(function (c) {
         if (c.dataset.kind === 'ssl') return;
