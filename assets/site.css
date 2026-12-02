@@ -199,3 +199,4 @@ input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;bo
 @media (max-width:560px){.f2{grid-template-columns:1fr}}
 
 .table.prices tr.grp th{background:#f4f1fb;color:#3b2a7a;font-size:13px;text-align:left;padding:10px 12px}
+.btn.sold,.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}

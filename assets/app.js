@@ -209,8 +209,12 @@
     }
     document.querySelectorAll('[data-interval]').forEach(function (b) { b.addEventListener('click', paintServers); });
     paintServers();
+    if (document.querySelector('[data-kind="dedicated"]')) post(PAY, { action: 'stock' }).then(function (j) {
+      Object.keys(j.in_stock || {}).forEach(function (k) { if (j.in_stock[k]) return; var b = document.querySelector('[data-product="' + k + '"]'); if (b) { b.disabled = true; b.textContent = 'Sold out for now'; b.classList.add('sold'); } });
+    }).catch(function () {});
     document.querySelectorAll('[data-product]').forEach(function (b) {
       b.addEventListener('click', function () {
+        if (b.classList.contains('sold')) return;
         var kind = b.dataset.kind, ssl = kind === 'ssl', card = b.closest('.plan'), m = Number(card.dataset.month), y = !ssl && state.interval === 'year';
         var price = ssl ? '$' + m + '/year' : '$' + (y ? m * 10 : m) + (y ? '/year' : '/month');
         hb.innerHTML = '<h2>' + esc(b.dataset.label) + '</h2><div class="muted small">' + price + (kind === 'dedicated' || ssl ? ' · set up by our team' : ' · cancel any time · 14-day money-back guarantee') + '</div>' +
