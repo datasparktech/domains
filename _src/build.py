@@ -37,7 +37,7 @@ def ico(n): return f'<span class="ico"><svg viewBox="0 0 24 24" fill="none" stro
 
 LOGO = '<img src="assets/badge.svg" alt="" width="34" height="34">'
 
-NAV = [('domains.html', 'Domains'), ('email.html', 'Business email'), ('websites.html', 'Websites'), ('services.html', 'All services'), ('transfer.html', 'Transfer'), ('faq.html', 'Help')]
+NAV = [('domains.html', 'Domains'), ('email.html', 'Business email'), ('websites.html', 'Websites'), ('templates.html', 'Templates'), ('services.html', 'All services'), ('transfer.html', 'Transfer'), ('faq.html', 'Help')]
 
 def search_box(idn='', big=True):
     return f'''<form class="search" role="search"{f' id="{idn}"' if idn else ''}><label class="sr" for="q{idn}">Find a domain</label><input id="q{idn}" type="text" placeholder="yourbusiness.com" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="submit">Search</button></form>'''
@@ -77,7 +77,7 @@ def layout(page, title, desc, body, checkout=False):
 <footer><div class="wrap">
   <div class="foot">
     <div><a class="brand dark" href="./">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
+    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
     <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
   </div>
@@ -300,7 +300,7 @@ P['websites.html'] = ('$99 website with a free first-year domain for new busines
  'A simple professional website for $99, built by our team, with your first-year domain free when you stay on the Care plan for 12 months. Free preview before launch.',
 f'''<section class="page-head"><div class="wrap split">
   <div><h1>A real website for $99</h1><p class="lede">Built for new and small businesses. We design it, write it with you and launch it on your domain. Your first-year domain is on us when you stay on the Care plan for the year.</p>
-  <a class="btn go" href="{MAIN}/flash-sale.html">Claim the $99 offer</a> <a class="btn line" href="{MAIN}/demos.html" style="margin-left:8px">See example sites</a></div>
+  <a class="btn go" href="{MAIN}/flash-sale.html">Claim the $99 offer</a> <a class="btn line" href="templates.html" style="margin-left:8px">Browse free templates</a></div>
   {img(3906984, 'Smiling cafe owner standing in her stylish coffee shop', 1000, 800, eager=True)}
 </div></section>
 
@@ -337,6 +337,40 @@ f'''<section class="page-head"><div class="wrap split">
 </div></section>
 {band('Let\'s get your business online.', 'Tell us about your business in a 10-minute form. We\'ll do the rest.', 'Get my free preview', MAIN + '/preview.html', 'sun')}
 ''')
+
+
+# ---------------- TEMPLATES ----------------
+import json as _json
+_TD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'websites', '_client-template', 'templates')
+_ORDER = ['plumbing','hvac','roofing','cleaning','landscaping','auto-repair','salon','dental','fitness','pet-grooming','restaurant','bakery','real-estate','accountant','photographer']
+_T = [(k, _json.load(open(os.path.join(_TD, k + '.json')))) for k in _ORDER if os.path.exists(os.path.join(_TD, k + '.json'))]
+def _tc(k, d):
+    th = d['site'].get('theme', {}); h = d['site']['heroImage'].replace('w=1600', 'w=800')
+    return f"""<article class="tcard" style="--p:{th.get('primary')};--a:{th.get('accent')};--k:{th.get('dark')}">
+ <div class="tstage"><div class="tframe"><div class="tbar"><i></i><i></i><i></i></div><div class="tshot"><img src="{h}" alt="{d.get('seo',{}).get('heroAlt','')}" loading="lazy"><div class="tover"><b>{d['business']['name']}</b><span>{d['business']['tagline']}</span></div></div></div></div>
+ <div class="tbody"><small>{d.get('templateIndustry','')}</small><h3>{d.get('templateLabel','')}</h3><p>{d['business']['description']}</p>
+ <div class="tctas"><a class="btn line sm" href="{MAIN}/templates/{k}/" target="_blank" rel="noopener">Live preview</a><a class="btn go sm" href="{MAIN}/templates.html#use-{k}">Use this template</a></div></div></article>"""
+TPL_STYLE = """<style>
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:28px}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.tstage{height:250px;padding:26px 26px 0;overflow:hidden;perspective:1000px;background:radial-gradient(110% 90% at 15% 0%,var(--a),transparent 60%),linear-gradient(160deg,var(--p),var(--k))}
+.tframe{background:#fff;border-radius:10px 10px 0 0;overflow:hidden;transform:rotateX(14deg) rotateY(-12deg);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 28px 50px -18px rgba(0,0,0,.55)}
+.tcard:hover .tframe,.tcard:focus-within .tframe{transform:rotateX(3deg) rotateY(-2deg) translateY(-6px)}
+.tbar{display:flex;gap:5px;padding:7px 9px;background:#f1f3f6}.tbar i{width:7px;height:7px;border-radius:50%;background:#cfd5dd}
+.tshot{position:relative;height:230px}.tshot img{width:100%;height:100%;object-fit:cover}
+.tover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.72))}.tover b{font-size:18px}.tover span{font-size:12px;opacity:.9}
+.tbody{padding:22px;display:flex;flex-direction:column;gap:8px;flex:1}.tbody small{color:var(--go);font-weight:700}.tbody h3{margin:0}.tbody p{margin:0;color:var(--ink2);font-size:15px}
+.tctas{display:flex;gap:10px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.tframe{transition:none;transform:none}}
+</style>"""
+P['templates.html'] = ('Free website templates for small businesses | DataSpark Domains',
+ f'{len(_T)} free, professionally designed website templates with scroll animations and 3D effects. We set it up free on your domain; hosting is $19/month.',
+ TPL_STYLE + f"""<section class="page-head"><div class="wrap narrow center">
+  <h1>Free website templates</h1><p class="lede">{len(_T)} professional designs for local businesses, with scroll animations, 3D effects and fast mobile pages. Pick one and we set it up free on your domain with your name, photos and services. Hosting is $19/month, and your first-year domain is free.</p>
+</div></section>
+<section><div class="wrap"><div class="tgrid">{''.join(_tc(k, d) for k, d in _T)}</div>
+<p class="center" style="color:var(--mute);font-size:14px;margin-top:22px">Previews use sample businesses and Pexels photos, replaced with yours at setup. 12-month minimum on the template plan. Domains are non-refundable; if you cancel within 12 months, the free domain is billed at $30.</p></div></section>
+""" + band('Want something fully custom instead?', 'Our team builds a site around your brand for $99 with the Care plan.', 'See the $99 offer', 'websites.html', 'sun'))
 
 # ---------------- SERVICES ----------------
 P['services.html'] = ('All services: domains, email, websites, SSL, forwarding and more | DataSpark Domains',
