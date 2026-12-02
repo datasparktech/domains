@@ -41,7 +41,7 @@
         res.innerHTML = '<p class="err">Search is taking a short break. Please try again in a few minutes, or email <a href="mailto:domains@datasparktech.com">domains@datasparktech.com</a> and we\'ll check it for you.</p>'; return;
       }
       res.innerHTML = j.results.map(function (r, i) {
-        var right = r.available ? '<span class="p">' + money(r.price) + (r.renew && r.renew !== r.price ? ' first year<small class="rn">renews ' + money(r.renew) + '/yr</small>' : '/yr') + '</span> <button class="btn go sm" data-buy="' + esc(r.domain) + '" data-price="' + r.price + '" data-renew="' + (r.renew || r.price) + '">Add to cart</button>'
+        var right = r.available ? '<span class="p">' + money(r.price) + (r.renew && r.renew !== r.price ? ' first year<small class="rn">renews ' + money(r.renew) + '/yr</small>' : '/yr') + '</span> <button class="btn ' + (inCart(r.domain) ? 'line' : 'go') + ' sm" data-add="' + esc(r.domain) + '" data-price="' + r.price + '" data-renew="' + (r.renew || r.price) + '">' + (inCart(r.domain) ? 'In cart ✓' : 'Add to cart') + '</button>'
           : r.unsupported ? '<a class="btn line sm" href="contact.html?topic=quote&domain=' + encodeURIComponent(r.domain) + '">Ask for a quote</a>'
           : r.premium ? '<a class="btn line sm" href="contact.html?topic=premium&domain=' + encodeURIComponent(r.domain) + '">Request a quote</a>'
           : '<span class="taken">Taken</span>';
@@ -53,7 +53,13 @@
   if (res) {
     var pre = new URLSearchParams(location.search).get('q');
     if (pre) { var inp = $('#search input'); if (inp) inp.value = pre; search(pre); }
-    res.addEventListener('click', function (e) { var b = e.target.closest('[data-buy]'); if (b) openCheckout(b.getAttribute('data-buy'), Number(b.getAttribute('data-price')), Number(b.getAttribute('data-renew'))); });
+    res.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-add]'); if (!b) return;
+      var d = b.getAttribute('data-add');
+      if (inCart(d)) { openCart(); return; }
+      cartAdd(d, Number(b.getAttribute('data-price')), Number(b.getAttribute('data-renew')));
+      if (b.animate) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 260 });
+    });
   }
 
   // contact page prefill
@@ -78,6 +84,15 @@
     var tries = 0;
     (function confirm() {
       post(API, { action: 'confirm_session', session_id: sid }).then(function (j) {
+        if (j.cart) {
+          if (j.status === 'processing' && ++tries < 15) { setTimeout(confirm, 2500); return; }
+          try { localStorage.removeItem('ds_cart_v1'); } catch (e) { /* */ } memCart = []; paintFab();
+          var ok = j.results.filter(function (x) { return x.status === 'registered'; });
+          bodyEl.innerHTML = '<div class="done"><h2>' + (ok.length === j.results.length ? 'Your domains are registered.' : ok.length ? 'Most of your domains are registered.' : 'We couldn\'t register those domains') + '</h2>' +
+            '<ul class="cart-done">' + j.results.map(function (x) { return '<li><b>' + esc(x.domain) + '</b> <span>' + (x.status === 'registered' ? (x.expires_on ? 'registered until ' + esc(fmtDate(x.expires_on)) : 'registered') : x.status === 'refunded' ? 'not available, refunded' : x.status === 'paid' ? 'still processing' : 'our team will follow up') + '</span></li>'; }).join('') + '</ul>' +
+            '<p>Your receipt is on its way. Manage everything in your <a href="https://websites.datasparktech.com/portal/#domains">portal</a> by signing in with your email.</p><p>Next: <a href="hosting.html">host a website</a> or <a href="email.html">add business email</a>.</p></div>';
+          return;
+        }
         if (j.kind === 'transfer' && (j.status === 'transfer_pending' || j.status === 'needs_manual')) {
           bodyEl.innerHTML = '<div class="done"><h2>Transfer started for ' + esc(j.domain) + '</h2><p>Payment received and your receipt is on its way. ' + (j.status === 'transfer_pending' ? 'Your current registrar may email you to approve the move; approving speeds it up.' : 'Our team is submitting the transfer now and will email you within one business day.') + ' Most transfers finish within 5 to 7 days, and your website and email keep working.</p><button class="btn" onclick="this.closest(\'dialog\').close()">Done</button></div>';
         } else if (j.status === 'registered') {
@@ -89,6 +104,9 @@
         }
       }).catch(function (e) { bodyEl.innerHTML = '<div class="done"><h2>Something went wrong</h2><p class="err">' + esc(e.message) + '</p><p>Your payment is safe. Email <a href="mailto:domains@datasparktech.com">domains@datasparktech.com</a> and we\'ll sort it out.</p></div>'; });
     })();
+  } else if (qp.get('cancelled') && qp.get('cart')) {
+    var cn = document.createElement('p'); cn.className = 'small muted'; cn.style.textAlign = 'center'; cn.textContent = 'Checkout cancelled. No payment was taken, and your cart is saved.';
+    var r1 = $('#results'); if (r1 && r1.parentNode) r1.parentNode.insertBefore(cn, r1);
   } else if (qp.get('cancelled') && qp.get('q')) {
     var note = document.createElement('p'); note.className = 'small muted'; note.style.textAlign = 'center'; note.textContent = 'Checkout cancelled. No payment was taken.';
     var r0 = $('#results'); if (r0 && r0.parentNode) r0.parentNode.insertBefore(note, r0);
@@ -112,12 +130,52 @@
     });
   }
 
-  function openCheckout(domain, price, renew) {
-    renew = renew || price;
-    var cost = function (y) { return Math.round((price + renew * (y - 1)) * 100) / 100; };
+  // ---------- cart: several domains, one checkout ----------
+  var CART = 'ds_cart_v1';
+  function cartGet() { try { var c = JSON.parse(localStorage.getItem(CART) || '[]'); return Array.isArray(c) ? c.slice(0, 10) : []; } catch (e) { return []; } }
+  function cartSave(c) { try { localStorage.setItem(CART, JSON.stringify(c)); } catch (e) { /* private mode: cart lives for this page only */ } memCart = c; paintFab(); }
+  var memCart = cartGet();
+  var itemCost = function (it) { return Math.round((it.price + it.renew * (it.years - 1)) * 100) / 100; };
+  var cartTotal = function (c) { return Math.round(c.reduce(function (t, it) { return t + itemCost(it); }, 0) * 100) / 100; };
+  var inCart = function (d) { return memCart.some(function (it) { return it.domain === d; }); };
+  function cartAdd(domain, price, renew) {
+    var c = memCart.slice();
+    if (!c.some(function (it) { return it.domain === domain; })) {
+      if (c.length >= 10) { alert('Your cart can hold up to 10 domains. Check out first, then add more.'); return; }
+      c.push({ domain: domain, price: price, renew: renew || price, years: 1 });
+    }
+    cartSave(c);
+  }
+  var fab = null;
+  function paintFab() {
+    if (!co) return;
+    if (!fab) {
+      fab = document.createElement('button'); fab.type = 'button'; fab.className = 'cart-fab'; fab.setAttribute('aria-label', 'Open cart');
+      fab.addEventListener('click', openCart); document.body.appendChild(fab);
+    }
+    var n = memCart.length;
+    fab.hidden = !n;
+    fab.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg><span>Cart · ' + n + ' domain' + (n === 1 ? '' : 's') + ' · ' + money(cartTotal(memCart)) + '</span>';
+    document.querySelectorAll('[data-add]').forEach(function (b) {
+      var on = inCart(b.getAttribute('data-add'));
+      b.textContent = on ? 'In cart ✓' : 'Add to cart'; b.className = 'btn sm ' + (on ? 'line' : 'go');
+    });
+  }
+
+  function openCart() {
     var body = $('#coBody');
+    if (!memCart.length) { body.innerHTML = '<div class="done"><h2 id="coT">Your cart is empty</h2><p>Search for a name and press <b>Add to cart</b>. You can buy up to 10 domains in one checkout.</p></div>'; co.showModal(); return; }
+    var list = function () {
+      return memCart.map(function (it, i) {
+        return '<div class="cart-row"><div><div class="d">' + esc(it.domain) + '</div><div class="small muted">' + money(it.price) + (it.renew !== it.price ? ' first year, then ' + money(it.renew) + '/yr' : '/yr') + '</div></div>' +
+          '<select data-yrs="' + i + '" aria-label="Years for ' + esc(it.domain) + '">' + [1, 2, 3, 5].map(function (y) { return '<option value="' + y + '"' + (y === it.years ? ' selected' : '') + '>' + y + ' yr' + (y > 1 ? 's' : '') + '</option>'; }).join('') + '</select>' +
+          '<b class="amt">' + money(itemCost(it)) + '</b><button type="button" class="rm" data-rm="' + i + '" aria-label="Remove ' + esc(it.domain) + '">×</button></div>';
+      }).join('');
+    };
     body.innerHTML =
-      '<h2 id="coT">' + esc(domain) + '</h2><div class="muted small">' + money(price) + (renew !== price ? ' first year, then ' + money(renew) + '/yr' : ' per year') + ' · free WHOIS privacy · non-refundable once registered</div>' +
+      '<h2 id="coT">Your cart</h2><div class="muted small">Free WHOIS privacy on every domain · domains are non-refundable once registered</div>' +
+      '<div id="cartList" class="cart-list">' + list() + '</div>' +
+      '<p class="small" style="margin:8px 0 0"><a href="domains.html#search" id="keepShop">+ Add another domain</a></p>' +
       '<form id="cf" novalidate>' +
       '<div class="f2"><div><label for="f_name">Full name</label><input id="f_name" type="text" autocomplete="name" required></div>' +
       '<div><label for="f_email">Email</label><input id="f_email" type="email" autocomplete="email" required></div></div>' +
@@ -126,26 +184,33 @@
       '<label for="f_l1">Street address</label><input id="f_l1" type="text" autocomplete="address-line1" required>' +
       '<div class="f2"><div><label for="f_city">City</label><input id="f_city" type="text" autocomplete="address-level2" required></div>' +
       '<div class="f2" style="gap:8px"><div><label for="f_state">State</label><input id="f_state" type="text" autocomplete="address-level1" required></div><div><label for="f_zip">ZIP</label><input id="f_zip" type="text" autocomplete="postal-code" required></div></div></div>' +
-      '<p class="small muted" style="margin:6px 0 0">Registries require the owner\'s details. Privacy keeps them out of public WHOIS.</p>' +
-      '<label for="f_years">Register for</label><select id="f_years">' + [1, 2, 3, 5].map(function (y) { return '<option value="' + y + '">' + y + ' year' + (y > 1 ? 's' : '') + ' - ' + money(cost(y)) + '</option>'; }).join('') + '</select>' +
+      '<p class="small muted" style="margin:6px 0 0">Registries require the owner\'s details for every domain. Privacy keeps them out of public WHOIS.</p>' +
       '<div class="addon"><label><input type="checkbox" id="f_mail"> Add business email (billed monthly, free setup)</label>' +
-      '<div class="row" id="mailrow" hidden><select id="f_prov" aria-label="Email provider">' + Object.keys(EMAIL).map(function (k) { return '<option value="' + k + '">' + EMAIL[k][0] + ' - $' + EMAIL[k][1] + '/user/mo</option>'; }).join('') + '</select>' +
+      '<div class="row" id="mailrow" hidden><select id="f_mdom" aria-label="Email on which domain"></select><select id="f_prov" aria-label="Email provider">' + Object.keys(EMAIL).map(function (k) { return '<option value="' + k + '">' + EMAIL[k][0] + ' - $' + EMAIL[k][1] + '/user/mo</option>'; }).join('') + '</select>' +
       '<select id="f_users" aria-label="Mailboxes">' + [1, 2, 3, 4, 5, 10].map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></div>' +
       '<div class="small muted" id="mailnote" hidden style="margin-top:6px">Not charged today. We\'ll email you to set it up, then bill monthly.</div></div>' +
-      '<label class="check"><input type="checkbox" id="f_agree" required> <span>I agree to the <a href="terms.html" target="_blank">domain terms</a> and <a href="refund-policy.html" target="_blank">refund policy</a>, including that domain registrations are non-refundable.</span></label>' +
-      '<div class="total"><span>Due today</span><span id="tot">' + money(price) + '</span></div>' +
+      '<label class="check"><input type="checkbox" id="f_agree" required> <span>I agree to the <a href="terms.html" target="_blank">domain terms</a>, the <a href="registration-agreement.html" target="_blank">registration agreement</a> and the <a href="refund-policy.html" target="_blank">refund policy</a>, including that domain registrations are non-refundable.</span></label>' +
+      '<div class="total"><span>Due today</span><span id="tot"></span></div>' +
+      '<p class="small muted" style="margin:4px 0 0;text-align:right">Have a promo code? Add it on the payment page.</p>' +
       '<p class="err" id="cerr" role="alert"></p><div id="pp"></div></form>';
-    co.showModal();
-    var yrs = $('#f_years'), tot = $('#tot');
-    yrs.onchange = function () { tot.textContent = money(cost(Number(yrs.value))); };
+    if (!co.open) co.showModal();
+    var refresh = function () {
+      if (!memCart.length) { co.close(); return; }
+      $('#cartList').innerHTML = list(); $('#tot').textContent = money(cartTotal(memCart));
+      $('#f_mdom').innerHTML = memCart.map(function (it) { return '<option>' + esc(it.domain) + '</option>'; }).join('');
+    };
+    refresh();
+    $('#cartList').addEventListener('change', function (e) { var s = e.target.closest('[data-yrs]'); if (!s) return; var c = memCart.slice(); c[+s.getAttribute('data-yrs')] = Object.assign({}, c[+s.getAttribute('data-yrs')], { years: Number(s.value) }); cartSave(c); refresh(); });
+    $('#cartList').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; var c = memCart.slice(); c.splice(+b.getAttribute('data-rm'), 1); cartSave(c); refresh(); });
+    $('#keepShop').addEventListener('click', function (e) { if ($('#results')) { e.preventDefault(); co.close(); var si = $('#search input'); if (si) si.focus(); } });
     $('#f_mail').onchange = function () { $('#mailrow').hidden = $('#mailnote').hidden = !this.checked; };
     function collect() {
       var v = function (id) { return $('#' + id).value.trim(); };
       var f = { name: v('f_name'), email: v('f_email'), phone: v('f_phone'), address: { org: v('f_org'), line1: v('f_l1'), city: v('f_city'), state: v('f_state'), zip: v('f_zip'), country: 'US' } };
       if (!f.name || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email) || f.phone.replace(/\D/g, '').length < 10 || !f.address.line1 || !f.address.city || !f.address.state || !f.address.zip) return { err: 'Please fill in your name, email, phone and full address.' };
-      if (!$('#f_agree').checked) return { err: 'Please accept the domain terms and refund policy.' };
-      f.domain = domain; f.years = Number(yrs.value); f.agree = true;
-      f.addons = $('#f_mail').checked ? [{ provider: $('#f_prov').value, users: Number($('#f_users').value) }] : [];
+      if (!$('#f_agree').checked) return { err: 'Please accept the domain terms, registration agreement and refund policy.' };
+      f.agree = true;
+      f.addons = $('#f_mail').checked ? [{ provider: $('#f_prov').value, users: Number($('#f_users').value), domain: $('#f_mdom').value }] : [];
       return f;
     }
     var cerr = $('#cerr');
@@ -156,10 +221,21 @@
       e.preventDefault();
       var f = collect(); if (f.err) { cerr.textContent = f.err; return; }
       cerr.textContent = ''; btn.disabled = true; btn.textContent = 'Opening secure checkout…';
-      call(Object.assign({ action: 'create_order' }, f)).then(function (j) { location.href = j.url; })
+      var req = memCart.length === 1
+        ? Object.assign({ action: 'create_order', domain: memCart[0].domain, years: memCart[0].years }, f)
+        : Object.assign({ action: 'create_cart_order', items: memCart.map(function (it) { return { domain: it.domain, years: it.years }; }) }, f);
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.url) { location.href = j.url; return; }
+          if (j.unavailable && j.unavailable.length) { cartSave(memCart.filter(function (it) { return j.unavailable.indexOf(it.domain) < 0; })); refresh(); }
+          throw new Error(j.error || 'Something went wrong');
+        })
         .catch(function (err) { cerr.textContent = err.message; btn.disabled = false; btn.textContent = 'Continue to secure payment'; });
     });
   }
+  function openCheckout(domain, price, renew) { cartAdd(domain, price, renew); openCart(); }
+  paintFab();
 
   // ---------- hosting plans ----------
   var hp = $('#plans');
