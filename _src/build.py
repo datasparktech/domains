@@ -630,6 +630,19 @@ f'''<section class="page-head"><div class="wrap"><h1>All services</h1><p class="
     <div class="card feature">{ico('tag')}<h3>Premium names</h3><div class="price">Quote</div><p>Want a name that's taken or registry-premium? We'll check the price and options.</p><a class="btn sm" href="contact.html?topic=premium" style="margin-top:16px">Ask us</a></div>
   </div>
 
+  <h2 style="font-size:28px;margin:48px 0 18px">Grow your business</h2>
+  <div class="grid g3">
+    <div class="card feature"><h3>Online store</h3><div class="price">$699 or $79/mo</div><p>Your own store with secure Stripe checkout.</p><a class="btn sm" href="https://websites.datasparktech.com/online-store.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Online booking</h3><div class="price">$15/mo</div><p>Customers book appointments on your website.</p><a class="btn sm" href="https://websites.datasparktech.com/online-booking.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Local SEO</h3><div class="price">$149/mo</div><p>Show up when nearby customers search.</p><a class="btn sm" href="https://websites.datasparktech.com/local-seo.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Google profile management</h3><div class="price">$49/mo</div><p>Weekly posts, photos and review replies.</p><a class="btn sm" href="https://websites.datasparktech.com/google-business-profile-management.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Branding kit</h3><div class="price">$249</div><p>Logo, colors, fonts and print-ready files.</p><a class="btn sm" href="https://websites.datasparktech.com/branding.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Website care</h3><div class="price">$29/mo</div><p>Updates, backups and edits for any site.</p><a class="btn sm" href="https://websites.datasparktech.com/website-care.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Site &amp; email move</h3><div class="price">$99, free with hosting</div><p>We move your site and mailboxes for you.</p><a class="btn sm" href="https://websites.datasparktech.com/website-migration.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Reseller program</h3><div class="price">20% off</div><p>For agencies and freelancers.</p><a class="btn sm" href="https://websites.datasparktech.com/reseller.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Custom software &amp; AI</h3><div class="price">Quote</div><p>Apps, portals, chatbots and automation built for your business.</p><a class="btn sm" href="https://datasparktech.com/services.html" style="margin-top:16px">Learn more</a></div>
+  </div>
+
   <h2 style="font-size:28px;margin:48px 0 18px">Included free</h2>
   <div class="grid g4">
     <div class="card">{ico('lock')}<h3>WHOIS privacy</h3><p>Keeps your personal details private.</p></div>
