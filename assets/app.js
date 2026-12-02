@@ -1,7 +1,7 @@
-/* DataSpark Domains: menu, domain search, checkout */
+/* DataSpark Domains: menu, domain search, Stripe checkout, order confirmation, hosting plans */
 (function () {
   var API = 'https://toptsrkvtjckqjeiplfa.supabase.co/functions/v1/domains';
-  var PPID = 'BAAkMbWyb55BOF1aZVyKmg-UzThlG2z4oXbynnFE8I3Nv8kIrOktmudjQtUCPS-1alrFNoOhV7dGWownvI';
+  var PAY = 'https://toptsrkvtjckqjeiplfa.supabase.co/functions/v1/stripe-pay';
   var EMAIL = { zoho: ['Zoho Mail', 5], google: ['Google Workspace', 12], microsoft: ['Microsoft 365', 12] };
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -59,12 +59,36 @@
   var topic = new URLSearchParams(location.search);
   var cm = $('#c-msg'); if (cm && topic.get('domain')) cm.value = 'I\'d like a quote for ' + topic.get('domain') + '.';
 
-  var co = $('#co'); var ppLoaded = null;
+  var co = $('#co');
   if (co) $('.x', co).addEventListener('click', function () { co.close(); });
-  function loadPP() {
-    if (ppLoaded) return ppLoaded;
-    ppLoaded = new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = 'https://www.paypal.com/sdk/js?client-id=' + PPID + '&currency=USD&components=buttons&enable-funding=venmo&disable-funding=paylater'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
-    return ppLoaded;
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok && !j.status || j.error && !j.status) throw new Error(j.error || 'Something went wrong'); return j; }); });
+  }
+  var fmtDate = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
+
+  // back from Stripe after buying a domain: confirm and register
+  var qp = new URLSearchParams(location.search);
+  if (co && qp.get('paid')) {
+    var sid = qp.get('paid'), bodyEl = $('#coBody');
+    history.replaceState(null, '', location.pathname);
+    bodyEl.innerHTML = '<div class="done"><h2>Registering your domain…</h2><div class="skel" style="margin-top:20px"></div><p class="small muted">Payment received. This takes a few seconds, please keep this window open.</p></div>';
+    co.showModal();
+    var tries = 0;
+    (function confirm() {
+      post(API, { action: 'confirm_session', session_id: sid }).then(function (j) {
+        if (j.status === 'registered') {
+          bodyEl.innerHTML = '<div class="done"><h2>' + esc(j.domain) + ' is yours.</h2><p>Your receipt is on its way' + (j.expires_on ? ', and it\'s registered until <b>' + esc(fmtDate(j.expires_on)) + '</b>' : '') + '.</p><p>Next: <a href="hosting.html">host a website on it</a> (free plan available) or <a href="websites.html">have us build one for $99</a>.</p><button class="btn" onclick="this.closest(\'dialog\').close()">Done</button></div>';
+        } else if ((j.status === 'processing' || j.status === 'unpaid') && ++tries < 15) {
+          setTimeout(confirm, 2500);
+        } else {
+          bodyEl.innerHTML = '<div class="done"><h2>' + (j.status === 'refunded' ? 'We couldn\'t register that domain' : 'Still working on it') + '</h2><p>' + esc(j.error || 'Your payment is safe. We\'ll email you as soon as the registration finishes.') + '</p><p>Questions? Email <a href="mailto:domains@datasparktech.com">domains@datasparktech.com</a>.</p></div>';
+        }
+      }).catch(function (e) { bodyEl.innerHTML = '<div class="done"><h2>Something went wrong</h2><p class="err">' + esc(e.message) + '</p><p>Your payment is safe. Email <a href="mailto:domains@datasparktech.com">domains@datasparktech.com</a> and we\'ll sort it out.</p></div>'; });
+    })();
+  } else if (qp.get('cancelled') && qp.get('q')) {
+    var note = document.createElement('p'); note.className = 'small muted'; note.style.textAlign = 'center'; note.textContent = 'Checkout cancelled. No payment was taken.';
+    var r0 = $('#results'); if (r0 && r0.parentNode) r0.parentNode.insertBefore(note, r0);
   }
 
   function openCheckout(domain, price) {
@@ -102,19 +126,77 @@
       return f;
     }
     var cerr = $('#cerr');
-    loadPP().then(function () {
-      window.paypal.Buttons({
-        style: { layout: 'vertical', shape: 'rect', label: 'pay', height: 45 },
-        onClick: function (d, actions) { var f = collect(); if (f.err) { cerr.textContent = f.err; return actions.reject(); } cerr.textContent = ''; return actions.resolve(); },
-        createOrder: function () { return call(Object.assign({ action: 'create_order' }, collect())).then(function (j) { return j.paypal_order_id; }).catch(function (e) { cerr.textContent = e.message; throw e; }); },
-        onApprove: function (data) {
-          body.innerHTML = '<div class="done"><h2>Registering ' + esc(domain) + '…</h2><div class="skel" style="margin-top:20px"></div><p class="small muted">This takes a few seconds. Please keep this window open.</p></div>';
-          return call({ action: 'capture_order', paypal_order_id: data.orderID }).then(function (j) {
-            body.innerHTML = '<div class="done"><h2>' + esc(j.domain) + ' is yours.</h2><p>Your receipt is on its way' + (j.expires_on ? ', and it\'s registered until <b>' + esc(new Date(j.expires_on + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })) + '</b>' : '') + '.</p><p>Need a website on it? <a href="websites.html">Our simple sites start at $99</a>, and we connect the domain for free.</p><button class="btn" onclick="this.closest(\'dialog\').close()">Done</button></div>';
-          }).catch(function (e) { body.innerHTML = '<div class="done"><h2>Something went wrong</h2><p class="err">' + esc(e.message) + '</p><p>Email <a href="mailto:domains@datasparktech.com">domains@datasparktech.com</a> and we\'ll sort it out.</p></div>'; });
-        },
-        onError: function () { cerr.textContent = 'The payment didn\'t go through. Please try again.'; }
-      }).render('#pp');
-    }).catch(function () { cerr.textContent = 'Payments failed to load. Please refresh and try again.'; });
+    var btn = document.createElement('button'); btn.type = 'submit'; btn.className = 'btn go'; btn.style.width = '100%'; btn.textContent = 'Continue to secure payment';
+    $('#pp').appendChild(btn);
+    var pm = document.createElement('p'); pm.className = 'small muted'; pm.style.textAlign = 'center'; pm.textContent = 'Card, Apple Pay or Google Pay. Processed securely by Stripe.'; $('#pp').appendChild(pm);
+    $('#cf').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = collect(); if (f.err) { cerr.textContent = f.err; return; }
+      cerr.textContent = ''; btn.disabled = true; btn.textContent = 'Opening secure checkout…';
+      call(Object.assign({ action: 'create_order' }, f)).then(function (j) { location.href = j.url; })
+        .catch(function (err) { cerr.textContent = err.message; btn.disabled = false; btn.textContent = 'Continue to secure payment'; });
+    });
+  }
+
+  // ---------- hosting plans ----------
+  var hp = $('#plans');
+  if (hp) {
+    var state = { type: 'static', interval: 'month' };
+    var PRICES = { free: 0, starter: 5, business: 12, pro: 25 };
+    function paint() {
+      document.querySelectorAll('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.type === state.type); });
+      document.querySelectorAll('[data-interval]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.interval === state.interval); });
+      document.querySelectorAll('.plan').forEach(function (c) {
+        var t = c.dataset.tier, m = PRICES[t], yearly = state.interval === 'year';
+        var amt = $('.amt', c), per = $('.per', c), sub = $('.sub', c);
+        if (t === 'free') { amt.textContent = '$0'; per.textContent = '/forever'; sub.textContent = state.type === 'wordpress' ? 'Static sites only' : 'No card needed'; }
+        else { amt.textContent = '$' + (yearly ? m * 10 : m); per.textContent = yearly ? '/year' : '/month'; sub.textContent = yearly ? '$' + (m * 10 / 12).toFixed(2) + '/mo, 2 months free' : 'or $' + (m * 10) + '/year (2 months free)'; }
+        c.classList.toggle('off', t === 'free' && state.type === 'wordpress');
+      });
+      document.querySelectorAll('[data-show]').forEach(function (el) { el.hidden = el.dataset.show !== state.type; });
+    }
+    document.querySelectorAll('[data-type]').forEach(function (b) { b.addEventListener('click', function () { state.type = b.dataset.type; paint(); }); });
+    document.querySelectorAll('[data-interval]').forEach(function (b) { b.addEventListener('click', function () { state.interval = b.dataset.interval; paint(); }); });
+    paint();
+    var hd = $('#hd'), hb = $('#hdBody');
+    if (hd) $('.x', hd).addEventListener('click', function () { hd.close(); });
+    document.querySelectorAll('[data-pick]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var tier = b.dataset.pick;
+        if (tier === 'free' && state.type === 'wordpress') { state.type = 'static'; paint(); }
+        var m = PRICES[tier], yearly = state.interval === 'year', price = tier === 'free' ? 'Free' : '$' + (yearly ? m * 10 : m) + (yearly ? '/year' : '/month');
+        var label = (state.type === 'wordpress' ? 'WordPress' : 'Website') + ' hosting: ' + b.closest('.plan').querySelector('h3').textContent;
+        hb.innerHTML = '<h2>' + esc(label) + '</h2><div class="muted small">' + price + (tier === 'free' ? ' · no card needed' : ' · cancel any time · 14-day money-back guarantee') + '</div>' +
+          '<form id="hf" novalidate><div class="f2"><div><label for="h_name">Full name</label><input id="h_name" autocomplete="name" required></div><div><label for="h_email">Email</label><input id="h_email" type="email" autocomplete="email" required></div></div>' +
+          '<div class="f2"><div><label for="h_biz">Business or site name</label><input id="h_biz" autocomplete="organization"></div><div><label for="h_dom">Domain (optional)</label><input id="h_dom" placeholder="yourbusiness.com" autocapitalize="off"></div></div>' +
+          (tier === 'free' ? '' : '<label class="check"><input type="checkbox" id="h_move"> <span>Move my existing site for me (free)</span></label><textarea id="h_md" rows="2" hidden placeholder="Where is it hosted now? Any notes?"></textarea>') +
+          '<label class="check"><input type="checkbox" id="h_agree" required> <span>I agree to the <a href="terms.html#hosting" target="_blank">hosting terms</a>, <a href="refund-policy.html" target="_blank">refund policy</a> and <a href="terms.html#aup" target="_blank">acceptable use policy</a>.</span></label>' +
+          '<p class="err" id="herr" role="alert"></p><button class="btn go" style="width:100%" type="submit">' + (tier === 'free' ? 'Create my free site' : 'Continue to secure payment') + '</button>' +
+          (tier === 'free' ? '' : '<p class="small muted" style="text-align:center">Card, Apple Pay or Google Pay. Processed securely by Stripe.</p>') + '</form>';
+        hd.showModal();
+        var mv = $('#h_move'); if (mv) mv.onchange = function () { $('#h_md').hidden = !mv.checked; };
+        $('#hf').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var v = function (id) { var el = $('#' + id); return el ? el.value.trim() : ''; }, herr = $('#herr'), go = $('#hf button[type=submit]');
+          if (!v('h_name') || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v('h_email'))) { herr.textContent = 'Please add your name and a valid email.'; return; }
+          if (!$('#h_agree').checked) { herr.textContent = 'Please accept the hosting terms.'; return; }
+          go.disabled = true; go.textContent = 'One moment…';
+          post(PAY, { action: 'hosting_checkout', tier: tier, type: state.type, interval: state.interval, name: v('h_name'), email: v('h_email'), business: v('h_biz'), domain: v('h_dom'), move: mv ? mv.checked : false, move_details: v('h_md'), agree: true })
+            .then(function (j) {
+              if (j.url) { location.href = j.url; return; }
+              hb.innerHTML = '<div class="done"><h2>Your free site is ready to upload.</h2><p>We emailed you a link. Sign in to your portal with <b>' + esc(v('h_email')) + '</b>, open <b>Hosting</b>, and upload your site as a ZIP. It goes live in seconds.</p><a class="btn go" href="' + esc(j.next) + '#hosting">Open my portal</a></div>';
+            }).catch(function (err) { herr.textContent = err.message; go.disabled = false; go.textContent = 'Try again'; });
+        });
+      });
+    });
+    var wq = new URLSearchParams(location.search).get('welcome');
+    if (wq && hd) {
+      history.replaceState(null, '', location.pathname);
+      hb.innerHTML = '<div class="done"><h2>Setting up your hosting…</h2><div class="skel" style="margin-top:20px"></div></div>'; hd.showModal();
+      post(PAY, { action: 'session_status', session_id: wq }).then(function (j) {
+        hb.innerHTML = j.paid ? '<div class="done"><h2>You\'re all set.</h2><p>Your hosting plan is active and a receipt is on its way to <b>' + esc(j.email || 'your inbox') + '</b>. Sign in to your portal with that email to upload your site or connect your domain.</p><a class="btn go" href="https://websites.datasparktech.com/portal/#hosting">Open my portal</a></div>'
+          : '<div class="done"><h2>Payment pending</h2><p>We\'ll email you as soon as it clears.</p></div>';
+      }).catch(function (e) { hb.innerHTML = '<div class="done"><h2>Almost there</h2><p>' + esc(e.message) + '</p></div>'; });
+    }
   }
 })();

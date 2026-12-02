@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Privacy policy | DataSpark Domains"><meta property="og:description" content="How DataSpark Domains collects, uses, shares and protects your personal information when you register domains or buy email and website services."><meta property="og:url" content="https://domain.datasparktech.com/privacy.html"><meta property="og:image" content="https://images.pexels.com/photos/39910848/pexels-photo-39910848.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://images.pexels.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=202612020110">
+<link rel="stylesheet" href="assets/site.css?v=202612020149">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "DataSpark Domains", "parentOrganization": {"@type": "Organization", "name": "DataSpark Tech LLC", "url": "https://websites.datasparktech.com"}, "url": "https://domain.datasparktech.com", "email": "domains@datasparktech.com", "areaServed": "US"}</script>
 </head>
 <body>
@@ -18,7 +18,7 @@
 <header class="top"><div class="wrap">
   <a class="brand" href="./" aria-label="DataSpark Domains home"><img src="assets/badge.svg" alt="" width="34" height="34"><span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a>
   <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-  <nav class="nav" id="nav" aria-label="Main"><a href="domains.html">Domains</a><a href="email.html">Business email</a><a href="websites.html">Websites</a><a href="templates.html">Templates</a><a href="services.html">All services</a><a href="transfer.html">Transfer</a><a href="faq.html">Help</a><a class="cta" href="domains.html#search">Find a domain</a></nav>
+  <nav class="nav" id="nav" aria-label="Main"><a href="domains.html">Domains</a><a href="hosting.html">Hosting</a><a href="email.html">Business email</a><a href="websites.html">Websites</a><a href="templates.html">Templates</a><a href="services.html">All services</a><a href="faq.html">Help</a><a class="signin" href="https://websites.datasparktech.com/portal/">Sign in</a><a class="cta" href="domains.html#search">Find a domain</a></nav>
 </div></header>
 <main>
 <section class="page-head"><div class="wrap narrow legal"><h1>Privacy policy</h1><p class="muted">Last updated December 2, 2026</p></div></section>
@@ -30,7 +30,7 @@
 <ul>
 <li><b>Registrant details you provide:</b> name, business name, email, phone and postal address. Domain registries and ICANN require these for every domain.</li>
 <li><b>Order details:</b> the domains you search for and buy, registration length, add-ons you choose and order history.</li>
-<li><b>Payment confirmation:</b> payments are processed by PayPal. We receive a payment ID and status, never your full card number.</li>
+<li><b>Payment confirmation:</b> payments are processed by Stripe. We receive a payment ID, status, the last four digits and brand of your card, and your billing details, never your full card number.</li>
 <li><b>Messages:</b> what you send us by email or the contact form.</li>
 <li><b>Basic technical data:</b> to prevent abuse, we keep a one-way scrambled (hashed) version of your IP address with searches and orders. We do not store your raw IP address for this purpose.</li>
 </ul>
@@ -49,7 +49,7 @@
 <p>We share personal information only with providers that help us deliver your services, and only what they need:</p>
 <ul>
 <li><b>Dynadot, LLC</b> (our ICANN-accredited registrar) and the <b>domain registries</b>, who must receive registrant data to register your domain. ICANN rules may require registrars to escrow or disclose registration data in limited cases, such as legitimate legal requests.</li>
-<li><b>PayPal</b> for payment processing.</li>
+<li><b>Stripe</b> for payment processing and subscription billing.</li><li><b>Cloudflare</b> for hosting the static websites on our hosting plans.</li><li><b>Supabase</b> for our database, client portal and file uploads.</li>
 <li><b>Zoho, Google or Microsoft</b> if you order business email from them.</li>
 <li><b>Supabase</b> (secure database hosting), <b>Resend</b> (transactional email delivery) and <b>GitHub</b> (website hosting).</li>
 <li>Authorities or other parties when required by law, to respond to valid legal process, or to protect the rights and safety of our customers and others.</li>
@@ -60,7 +60,7 @@
 <p>Free WHOIS privacy is enabled on every domain where the extension allows it, so your personal contact details are replaced with private contact details in public WHOIS/RDAP lookups. Some extensions, such as .us, do not allow privacy; we'll tell you before you buy one of those.</p>
 
 <h2>Cookies and tracking</h2>
-<p>This site does not use advertising or analytics cookies. Fonts are loaded from Google Fonts and images from Pexels, which may receive your IP address as part of delivering those files. PayPal sets its own cookies when you open the checkout.</p>
+<p>This site does not use advertising or analytics cookies. Fonts are loaded from Google Fonts and images from Pexels, which may receive your IP address as part of delivering those files. Stripe sets its own cookies on its checkout page to process payments and prevent fraud.</p>
 
 <h2>How long we keep it</h2>
 <p>We keep registration and order records for as long as you have a domain or service with us, and for up to 7 years afterwards for tax, accounting and legal purposes, or longer where the law or registry rules require it. Abuse-prevention logs are kept for up to 12 months.</p>
@@ -89,13 +89,13 @@
 <footer><div class="wrap">
   <div class="foot">
     <div><a class="brand dark" href="./"><img src="assets/badge.svg" alt="" width="34" height="34"><span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:domains@datasparktech.com">domains@datasparktech.com</a></p></div>
-    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
+    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="https://websites.datasparktech.com/">DataSpark websites</a></li></ul></div>
     <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="https://websites.datasparktech.com/terms.html">Website terms</a></li></ul></div>
   </div>
   <div class="foot-bot"><span>© <span id="yr">2026</span> DataSpark Tech LLC. Domains registered through Dynadot, an ICANN-accredited registrar.</span><span>Prices in USD.</span></div>
 </div></footer>
 
-<script src="assets/app.js?v=202612020110" defer></script>
+<script src="assets/app.js?v=202612020149" defer></script>
 </body>
 </html>

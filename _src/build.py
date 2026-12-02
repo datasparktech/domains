@@ -37,7 +37,7 @@ def ico(n): return f'<span class="ico"><svg viewBox="0 0 24 24" fill="none" stro
 
 LOGO = '<img src="assets/badge.svg" alt="" width="34" height="34">'
 
-NAV = [('domains.html', 'Domains'), ('email.html', 'Business email'), ('websites.html', 'Websites'), ('templates.html', 'Templates'), ('services.html', 'All services'), ('transfer.html', 'Transfer'), ('faq.html', 'Help')]
+NAV = [('domains.html', 'Domains'), ('hosting.html', 'Hosting'), ('email.html', 'Business email'), ('websites.html', 'Websites'), ('templates.html', 'Templates'), ('services.html', 'All services'), ('faq.html', 'Help')]
 
 def search_box(idn='', big=True):
     return f'''<form class="search" role="search"{f' id="{idn}"' if idn else ''}><label class="sr" for="q{idn}">Find a domain</label><input id="q{idn}" type="text" placeholder="yourbusiness.com" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="submit">Search</button></form>'''
@@ -69,7 +69,7 @@ def layout(page, title, desc, body, checkout=False):
 <header class="top"><div class="wrap">
   <a class="brand" href="./" aria-label="DataSpark Domains home">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a>
   <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-  <nav class="nav" id="nav" aria-label="Main">{nav}<a class="cta" href="domains.html#search">Find a domain</a></nav>
+  <nav class="nav" id="nav" aria-label="Main">{nav}<a class="signin" href="https://websites.datasparktech.com/portal/">Sign in</a><a class="cta" href="domains.html#search">Find a domain</a></nav>
 </div></header>
 <main>
 {body}
@@ -77,7 +77,7 @@ def layout(page, title, desc, body, checkout=False):
 <footer><div class="wrap">
   <div class="foot">
     <div><a class="brand dark" href="./">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
+    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
     <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
   </div>
@@ -120,7 +120,7 @@ f'''<section class="hero"><div class="wrap hero-grid">
     <a class="card" href="domains.html" style="text-decoration:none;color:inherit">{ico('globe')}<h3>Domain names</h3><p>.com, .net, .org and more for $19.99/yr, with free privacy and DNS.</p></a>
     <a class="card" href="email.html" style="text-decoration:none;color:inherit">{ico('mail')}<h3>Business email</h3><p>you@yourbusiness.com on Zoho, Google Workspace or Microsoft 365.</p></a>
     <a class="card" href="websites.html" style="text-decoration:none;color:inherit">{ico('layout')}<h3>Websites</h3><p>A simple, professional site for $99, built and launched for you.</p></a>
-    <a class="card" href="services.html" style="text-decoration:none;color:inherit">{ico('shield')}<h3>Extras included</h3><p>Privacy, forwarding, SSL, renewal reminders and real support.</p></a>
+    <a class="card" href="hosting.html" style="text-decoration:none;color:inherit">{ico('shield')}<h3>Web hosting</h3><p>Free static hosting, or your domain and WordPress from $5/mo, with free SSL.</p></a>
   </div>
 </div></section>
 
@@ -154,7 +154,7 @@ f'''<section class="hero"><div class="wrap hero-grid">
 <section class="tint"><div class="wrap">
   <div class="head center"><h2>How it works</h2><p>From idea to inbox in an afternoon.</p></div>
   <div class="steps">
-    <div class="step"><h3>Search and register</h3><p>Find an available name and check out with PayPal or card. It's registered in your name within seconds.</p></div>
+    <div class="step"><h3>Search and register</h3><p>Find an available name and check out securely by card, Apple Pay or Google Pay. It's registered in your name within seconds.</p></div>
     <div class="step"><h3>Pick your extras</h3><p>Add business email or a website, or keep just the domain. Reply to your receipt and we handle the setup.</p></div>
     <div class="step"><h3>Go live</h3><p>We connect your domain to your site and email, test everything, and send you a short summary.</p></div>
   </div>
@@ -372,6 +372,138 @@ P['templates.html'] = ('Free website templates for small businesses | DataSpark 
 <p class="center" style="color:var(--mute);font-size:14px;margin-top:22px">Previews use sample businesses and Pexels photos, replaced with yours at setup. 12-month minimum on the template plan. Domains are non-refundable; if you cancel within 12 months, the free domain is billed at $30.</p></div></section>
 """ + band('Want something fully custom instead?', 'Our team builds a site around your brand for $99 with the Care plan.', 'See the $99 offer', 'websites.html', 'sun'))
 
+
+# ---------------- HOSTING ----------------
+CHK = '<svg viewBox="0 0 20 20" aria-label="Included" role="img"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+NO = '<span class="no" aria-label="Not included">&ndash;</span>'
+HPLANS = [
+ ('free', 'Free', 'Try it, or host a simple page.', False,
+  {'static': ['1 static website', 'Free yourname.pages.dev address', 'Free SSL and global network', 'Unmetered bandwidth', 'Uploads up to 25 MB, 300 files', 'Email support'],
+   'wordpress': ['Static sites only', 'Switch to Static to start free', 'Upgrade any time']}),
+ ('starter', 'Starter', 'Your own domain, done right.', False,
+  {'static': ['1 website', '1 custom domain with free SSL', 'Unmetered bandwidth', 'Uploads up to 100 MB, 1,500 files', 'Free site move', 'Support within 1 business day'],
+   'wordpress': ['1 WordPress site', 'WordPress installed for you', 'Free SSL on your domain', 'Free site move', 'Support within 1 business day']}),
+ ('business', 'Business', 'For growing businesses.', True,
+  {'static': ['Up to 3 custom domains', 'Uploads up to 250 MB, 5,000 files', 'Unmetered bandwidth', 'Free site move', 'Priority support (same day)', 'Help connecting forms and analytics'],
+   'wordpress': ['Up to 3 WordPress sites', 'WordPress installed for you', 'Free SSL on every domain', 'Free site moves', 'Priority support (same day)']}),
+ ('pro', 'Pro', 'Agencies and busy sites.', False,
+  {'static': ['Up to 10 custom domains', 'Uploads up to 500 MB, 15,000 files', 'Unmetered bandwidth', 'Free site moves', 'Priority support (same day)', '30 min of hands-on help a month'],
+   'wordpress': ['Up to 10 WordPress sites', 'WordPress installed for you', 'Free SSL on every domain', 'Free site moves', 'Priority support (same day)', '30 min of hands-on help a month']}),
+]
+def hplan(tier, name, tag, hot, feats):
+    price = {'free': 0, 'starter': 5, 'business': 12, 'pro': 25}[tier]
+    lists = ''.join(f'<ul class="ticks" data-show="{t}"{" hidden" if t != "static" else ""}>' + ''.join(f'<li>{f}</li>' for f in fl) + '</ul>' for t, fl in feats.items())
+    ribbon = '<span class="ribbon">Most popular</span>' if hot else ''
+    label = 'Start free' if tier == 'free' else 'Choose ' + name
+    return (f'<article class="plan{" hot" if hot else ""}" data-tier="{tier}">{ribbon}<h3>{name}</h3><p class="tagline">{tag}</p>'
+            f'<div class="pr"><span class="amt">${price}</span><span class="per">/month</span></div><div class="sub">&nbsp;</div>'
+            f'<button class="btn {"go" if hot else "line"}" type="button" data-pick="{tier}">{label}</button>{lists}</article>')
+ROWS = [
+ ('Websites', ['1', '1', 'Up to 3', 'Up to 10']),
+ ('Custom domains', [NO, '1', '3', '10']),
+ ('Free SSL (HTTPS)', [CHK, CHK, CHK, CHK]),
+ ('Global network (300+ cities)', [CHK, CHK, CHK, CHK]),
+ ('Bandwidth', ['Unmetered', 'Unmetered', 'Unmetered', 'Unmetered']),
+ ('Upload size per deploy (static)', ['25 MB', '100 MB', '250 MB', '500 MB']),
+ ('Files per site (static)', ['300', '1,500', '5,000', '15,000']),
+ ('WordPress', [NO, '1 site', 'Up to 3 sites', 'Up to 10 sites']),
+ ('Upload a ZIP from your portal', [CHK, CHK, CHK, CHK]),
+ ('Free site move from another host', [NO, CHK, CHK, CHK]),
+ ('Support', ['Email', '1 business day', 'Same day', 'Same day']),
+ ('Hands-on help', [NO, NO, NO, '30 min / month']),
+ ('Money-back guarantee', [NO, '14 days', '14 days', '14 days']),
+]
+HOST_CSS = '''<style>
+.hhero{background:linear-gradient(160deg,#120a33 0%,#2a1470 55%,#5B2EC9 100%);color:#fff;padding:80px 0 120px;position:relative;overflow:hidden}
+.hhero h1{color:#fff;max-width:760px}.hhero .lede{color:#e3dbff;max-width:640px}
+.hhero .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45}.hhero .o1{width:420px;height:420px;background:#ffd23f;right:-120px;top:-120px}.hhero .o2{width:360px;height:360px;background:#7A4DF0;left:-120px;bottom:-160px}
+.hstats{display:flex;flex-wrap:wrap;gap:28px;margin-top:30px}.hstats div{display:flex;flex-direction:column}.hstats b{font:800 30px var(--display);color:#fff}.hstats span{color:#cfc3ff;font-size:14px}
+.switches{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:-60px auto 34px;position:relative;z-index:2}
+.seg{display:inline-flex;background:#fff;border-radius:999px;padding:5px;box-shadow:0 10px 30px rgba(15,31,51,.18)}
+.seg button{border:0;background:transparent;font:600 15px var(--body);padding:10px 18px;border-radius:999px;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--go);color:#fff}.seg em{font-style:normal;font-size:12px;background:var(--sun);color:var(--ink);padding:2px 7px;border-radius:999px;margin-left:6px}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.plan{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.plan:hover{transform:translateY(-4px);box-shadow:0 20px 40px -18px rgba(15,31,51,.35)}
+.plan.hot{border:2px solid var(--go);box-shadow:0 24px 50px -22px rgba(91,46,201,.6)}
+.plan.off{opacity:.55}
+.ribbon{position:absolute;top:-13px;left:24px;background:var(--go);color:#fff;font:700 12px var(--body);padding:5px 12px;border-radius:999px}
+.plan h3{margin:0;font-size:22px}.plan .tagline{color:var(--mute);margin:4px 0 16px;font-size:15px}
+.plan .pr{display:flex;align-items:baseline;gap:4px}.plan .amt{font:800 44px var(--display);line-height:1}.plan .per{color:var(--mute);font-weight:600}
+.plan .sub{color:var(--go);font-size:13px;font-weight:600;min-height:20px;margin:6px 0 16px}
+.plan .btn{width:100%;margin-bottom:6px}.plan .ticks{margin:16px 0 0}.plan .ticks li{font-size:15px}
+.ctable{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}
+.ctable th,.ctable td{padding:14px 16px;text-align:center;border-bottom:1px solid var(--line)}.ctable tr:last-child td,.ctable tr:last-child th{border-bottom:0}
+.ctable th:first-child,.ctable td:first-child{text-align:left;color:var(--ink2)}.ctable thead th{background:#f7f5ff;font-weight:700}
+.ctable td svg{width:20px;height:20px;color:var(--go)}.ctable .no{color:#b8b3c9}.ctable .hl{background:#faf8ff}
+.cwrap{overflow-x:auto}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.how .card{position:relative;padding-top:60px}.how .card:before{counter-increment:s;content:counter(s);position:absolute;top:22px;left:26px;width:28px;height:28px;border-radius:50%;background:var(--go);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+@media (max-width:980px){.plans{grid-template-columns:1fr 1fr}.why,.how{grid-template-columns:1fr}}
+@media (max-width:600px){.plans{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.plan{transition:none}}
+</style>'''
+_rows = ''.join(f'<tr><th scope="row" style="font-weight:500">{r}</th>' + ''.join(f'<td{" class=hl" if i == 2 else ""}>{v}</td>' for i, v in enumerate(vals)) + '</tr>' for r, vals in ROWS)
+P['hosting.html'] = ('Web hosting from $0: static and WordPress hosting with free SSL | DataSpark Domains',
+ 'Fast web hosting for small businesses. Free static hosting, or $5, $12 and $25 plans with your own domain, free SSL, WordPress, free site moves and real support. Yearly plans get 2 months free.',
+ HOST_CSS + f'''
+<section class="hhero"><i class="orb o1"></i><i class="orb o2"></i><div class="wrap" style="position:relative">
+  <h1>Web hosting that's fast, simple and actually supported.</h1>
+  <p class="lede">Host a static site free, or get your own domain, WordPress and free site moves from $5 a month. Every plan runs on a global network with free SSL, and real people in Texas answer your emails.</p>
+  <div class="hstats"><div><b>$0</b><span>to start, no card</span></div><div><b>300+</b><span>network locations</span></div><div><b>Free</b><span>SSL on every plan</span></div><div><b>14 days</b><span>money-back on paid plans</span></div></div>
+</div></section>
+<section id="plans" style="padding-top:0"><div class="wrap">
+  <div class="switches">
+    <div class="seg" role="group" aria-label="Site type"><button type="button" data-type="static" aria-pressed="true">Static sites</button><button type="button" data-type="wordpress" aria-pressed="false">WordPress</button></div>
+    <div class="seg" role="group" aria-label="Billing"><button type="button" data-interval="month" aria-pressed="true">Monthly</button><button type="button" data-interval="year" aria-pressed="false">Yearly<em>2 months free</em></button></div>
+  </div>
+  <div class="plans">{''.join(hplan(*p) for p in HPLANS)}</div>
+  <p class="center small" style="color:var(--mute);margin-top:18px">Prices in USD. Paid plans renew automatically until you cancel, which you can do any time from your portal. New paid plans have a 14-day money-back guarantee.</p>
+</div></section>
+
+<section class="tint"><div class="wrap">
+  <div class="head center"><h2>Compare plans</h2><p>The same fast network on every plan. Higher plans add domains, room to grow and hands-on help.</p></div>
+  <div class="cwrap"><table class="ctable"><thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Starter</th><th scope="col" class="hl">Business</th><th scope="col">Pro</th></tr></thead>
+  <tbody>{_rows}<tr><th scope="row" style="font-weight:500">Price</th><td>$0</td><td>$5/mo or $50/yr</td><td class="hl">$12/mo or $120/yr</td><td>$25/mo or $250/yr</td></tr></tbody></table></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head center"><h2>Why host with DataSpark</h2></div>
+  <div class="why">
+    <div class="card">{ico('globe')}<h3>Fast everywhere</h3><p>Static sites are served from Cloudflare's global network, close to every visitor, with no servers for you to patch.</p></div>
+    <div class="card">{ico('lock')}<h3>Secure by default</h3><p>Free SSL on every site and domain, renewed automatically, so the padlock is always there.</p></div>
+    <div class="card">{ico('chat')}<h3>Real human support</h3><p>Email a real person who can actually fix things. Business and Pro get same-day answers.</p></div>
+    <div class="card">{ico('swap')}<h3>Free site moves</h3><p>Coming from GoDaddy, Bluehost or anywhere else? On paid plans we move your site for you.</p></div>
+    <div class="card">{ico('layout')}<h3>Upload and go</h3><p>Drop a ZIP of your site in the portal and it's live in seconds. Update it the same way any time.</p></div>
+    <div class="card">{ico('tag')}<h3>Honest pricing</h3><p>The price you see is the price you renew at. No teaser rates, no hidden fees, cancel any time.</p></div>
+  </div>
+</div></section>
+
+<section class="tint"><div class="wrap">
+  <div class="head center"><h2>Live in three steps</h2></div>
+  <div class="how">
+    <div class="card"><h3>Pick a plan</h3><p>Start free, or choose a paid plan with your own domain. Pay securely by card, Apple Pay or Google Pay.</p></div>
+    <div class="card"><h3>Upload your site</h3><p>Sign in to your portal with your email and upload a ZIP. WordPress plans are set up by our team, usually within one business day.</p></div>
+    <div class="card"><h3>Connect your domain</h3><p>Add your domain in the portal and we show you exactly which records to set. Domains bought here are connected for you.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap narrow">
+  <div class="head center"><h2>Hosting questions</h2></div>
+  {faq([
+   ('What is a static site?', "A site made of files (HTML, CSS, JavaScript, images) with no server code. Most small business sites, landing pages, portfolios and site-builder exports are static, and they're the fastest and most secure kind of site."),
+   ('Can I run PHP, a database or WordPress on a static plan?', 'Not on static plans. Choose WordPress at the top of the page for WordPress hosting, or contact us for anything custom.'),
+   ('How do I upload my site?', 'After signing up, sign in to your portal at websites.datasparktech.com/portal with the same email, open Hosting and upload a ZIP that has index.html at the top. It goes live in seconds.'),
+   ('Do you include email?', "Hosting plans don't include mailboxes. Add business email from $5/user/month on Zoho, Google Workspace or Microsoft 365."),
+   ('Can I switch plans later?', 'Yes. Upgrade or downgrade from your portal any time. Changes are prorated, so you only pay the difference.'),
+   ('What if I want a refund?', 'New paid plans can be refunded in full within 14 days of the first payment. Just email us. After that you can cancel any time and keep your plan until the end of the period you paid for.'),
+  ])}
+</div></section>
+{band('Need a domain first?', 'Domains are $19.99/yr with free privacy, and connect to your hosting for free.', 'Find a domain', 'domains.html', 'sun')}
+<dialog id="hd" aria-label="Choose a hosting plan"><div class="dlg"><button class="x" type="button" aria-label="Close">×</button><div id="hdBody"></div></div></dialog>
+''')
+
 # ---------------- SERVICES ----------------
 P['services.html'] = ('All services: domains, email, websites, SSL, forwarding and more | DataSpark Domains',
  'Everything DataSpark Domains offers: domain registration and transfers, free privacy, DNS and forwarding, business email, websites, SSL, AI chat assistant, logos and Google Business Profile setup.',
@@ -451,11 +583,19 @@ GROUPS = [
   ('What if the name I want is taken?', 'Try a different ending (.net, .us, .co), add your city or trade, or ask us to check whether the owner might sell it.'),
  ]),
  ('Billing and refunds', [
-  ('How do I pay?', 'Checkout uses PayPal, which also accepts debit and credit cards without a PayPal account.'),
+  ('How do I pay?', 'Checkout is processed securely by Stripe. You can pay with any major credit or debit card, Apple Pay or Google Pay. We never see or store your card number.'),
+  ('How do I update my card or download invoices?', 'Sign in to your portal at websites.datasparktech.com/portal with the email you used at checkout, then open Billing and click Manage billing.'),
   ('Are domains refundable?', 'No. Domain registrations, renewals and transfers are non-refundable once processed, because the registry fee is paid immediately. If a registration fails, you\'re refunded automatically.'),
   ('Does my domain auto-renew?', 'No. We email you 30 and 7 days before it expires with a link to renew at the same price.'),
   ('What happens if I forget to renew?', 'Most domains have a short grace period after expiry where you can still renew. After that, a restoration fee may apply, and eventually the name can be released.'),
   ('Is the free domain with a website really free?', 'Yes for the first year, as long as you stay on the website plan for 12 months. If the plan is cancelled before then, the domain is billed at $30.'),
+ ]),
+ ('Hosting', [
+  ('What can I host on the static plans?', 'Any site made of HTML, CSS, JavaScript and images, including exports from site builders and frameworks like Astro, Hugo, Next.js static export or Webflow. Upload a ZIP in your portal and it goes live in seconds.'),
+  ('Do you host WordPress?', 'Yes. WordPress plans start at $5/month. Our team installs and sets up WordPress for you, usually within one business day, and can move your existing WordPress site for free.'),
+  ('Is the free plan really free?', 'Yes. One static site on a free address, with SSL and our global network, no card needed. Connect your own domain from the Starter plan.'),
+  ('Can you move my site from another host?', 'Yes, free on any paid plan. Tick "Move my existing site" at checkout or ask in your portal.'),
+  ('How do I cancel or change plans?', 'From Billing in your portal. Upgrades take effect right away with a prorated charge. Cancelling keeps your plan until the end of the period you paid for.'),
  ]),
  ('Email', [
   ('Which email provider should I choose?', 'Zoho Mail for the best price, Google Workspace if you love Gmail, Microsoft 365 if your team uses Outlook and Office.'),
@@ -495,10 +635,10 @@ f'''<section class="page-head"><div class="wrap split">
 
 # ---------------- REFUND ----------------
 P['refund-policy.html'] = ('Refund policy | DataSpark Domains',
- 'DataSpark Domains refund policy: domain registrations, renewals and transfers are non-refundable; failed registrations are refunded automatically; email is billed monthly.',
+ 'DataSpark Domains refund policy: domains are non-refundable; failed registrations are refunded automatically; new hosting plans have a 14-day money-back guarantee; email is billed monthly.',
 f'''<section class="page-head"><div class="wrap narrow legal"><h1>Refund policy</h1><p class="muted">Last updated {UPDATED}</p></div></section>
 <section style="padding-top:10px"><div class="wrap narrow legal">
-<div class="box"><b>In short:</b> domains are non-refundable once registered, renewed or transferred. If something fails on our side, you get your money back automatically. Monthly services can be cancelled any time.</div>
+<div class="box"><b>In short:</b> domains are non-refundable once registered, renewed or transferred. If something fails on our side, you get your money back automatically. Monthly services can be cancelled any time, and new hosting plans have a 14-day money-back guarantee.</div>
 <h2>Domain registrations</h2>
 <p>Domain registrations are final and non-refundable once the domain has been registered. The registry and ICANN fees are paid the moment the domain is created and cannot be recovered. Please check the spelling and extension carefully before you buy.</p>
 <h2>Failed registrations</h2>
@@ -507,6 +647,8 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Refund policy<
 <p>Renewals and transfer fees are non-refundable once processed. Transfers that fail before completion (for example, because the domain was locked or the code was wrong) are refunded in full, or retried at no extra cost if you prefer.</p>
 <h2>Free domain with a website plan</h2>
 <p>When a domain is included free for the first year with a DataSpark website plan, and the plan is cancelled or ends before 12 months, the domain is billed at $30 for that year. The domain stays registered to you.</p>
+<h2>Web hosting</h2>
+<p>New paid hosting plans come with a <b>14-day money-back guarantee</b>: cancel and ask for a refund within 14 days of your first payment and we refund it in full. After 14 days, and for renewals, payments already made are not refunded, but you can cancel any time and keep your plan until the end of the period you paid for. Upgrades are charged the prorated difference; downgrades take effect as a credit on your next bill. The free plan has no charges to refund.</p>
 <h2>Business email</h2>
 <p>Business email is billed monthly per mailbox. You can cancel any time, and you won't be charged for the following month. Months already paid for are not refunded.</p>
 <h2>Websites and other services</h2>
@@ -530,7 +672,7 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Privacy policy
 <ul>
 <li><b>Registrant details you provide:</b> name, business name, email, phone and postal address. Domain registries and ICANN require these for every domain.</li>
 <li><b>Order details:</b> the domains you search for and buy, registration length, add-ons you choose and order history.</li>
-<li><b>Payment confirmation:</b> payments are processed by PayPal. We receive a payment ID and status, never your full card number.</li>
+<li><b>Payment confirmation:</b> payments are processed by Stripe. We receive a payment ID, status, the last four digits and brand of your card, and your billing details, never your full card number.</li>
 <li><b>Messages:</b> what you send us by email or the contact form.</li>
 <li><b>Basic technical data:</b> to prevent abuse, we keep a one-way scrambled (hashed) version of your IP address with searches and orders. We do not store your raw IP address for this purpose.</li>
 </ul>
@@ -549,7 +691,7 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Privacy policy
 <p>We share personal information only with providers that help us deliver your services, and only what they need:</p>
 <ul>
 <li><b>Dynadot, LLC</b> (our ICANN-accredited registrar) and the <b>domain registries</b>, who must receive registrant data to register your domain. ICANN rules may require registrars to escrow or disclose registration data in limited cases, such as legitimate legal requests.</li>
-<li><b>PayPal</b> for payment processing.</li>
+<li><b>Stripe</b> for payment processing and subscription billing.</li><li><b>Cloudflare</b> for hosting the static websites on our hosting plans.</li><li><b>Supabase</b> for our database, client portal and file uploads.</li>
 <li><b>Zoho, Google or Microsoft</b> if you order business email from them.</li>
 <li><b>Supabase</b> (secure database hosting), <b>Resend</b> (transactional email delivery) and <b>GitHub</b> (website hosting).</li>
 <li>Authorities or other parties when required by law, to respond to valid legal process, or to protect the rights and safety of our customers and others.</li>
@@ -560,7 +702,7 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Privacy policy
 <p>Free WHOIS privacy is enabled on every domain where the extension allows it, so your personal contact details are replaced with private contact details in public WHOIS/RDAP lookups. Some extensions, such as .us, do not allow privacy; we'll tell you before you buy one of those.</p>
 
 <h2>Cookies and tracking</h2>
-<p>This site does not use advertising or analytics cookies. Fonts are loaded from Google Fonts and images from Pexels, which may receive your IP address as part of delivering those files. PayPal sets its own cookies when you open the checkout.</p>
+<p>This site does not use advertising or analytics cookies. Fonts are loaded from Google Fonts and images from Pexels, which may receive your IP address as part of delivering those files. Stripe sets its own cookies on its checkout page to process payments and prevent fraud.</p>
 
 <h2>How long we keep it</h2>
 <p>We keep registration and order records for as long as you have a domain or service with us, and for up to 7 years afterwards for tax, accounting and legal purposes, or longer where the law or registry rules require it. Abuse-prevention logs are kept for up to 12 months.</p>
@@ -587,17 +729,17 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Privacy policy
 ''')
 
 # ---------------- TERMS ----------------
-P['terms.html'] = ('Domain registration terms | DataSpark Domains',
+P['terms.html'] = ('Terms of service: domains and hosting | DataSpark Domains',
  'Terms for domain registration, renewals, transfers, privacy and acceptable use at DataSpark Domains, a service of DataSpark Tech LLC.',
-f'''<section class="page-head"><div class="wrap narrow legal"><h1>Domain registration terms</h1><p class="muted">Effective {UPDATED}</p></div></section>
+f'''<section class="page-head"><div class="wrap narrow legal"><h1>Terms of service</h1><p class="muted">Effective {UPDATED}</p></div></section>
 <section style="padding-top:10px"><div class="wrap narrow legal">
-<p>DataSpark Domains is a service of DataSpark Tech LLC, Texas ("we"). These terms cover domains and related services you buy at domain.datasparktech.com. By placing an order you agree to them, to our <a href="refund-policy.html">refund policy</a> and <a href="privacy.html">privacy policy</a>.</p>
+<p>DataSpark Domains is a service of DataSpark Tech LLC, Texas ("we"). These terms cover domains, web hosting and related services you buy at domain.datasparktech.com. By placing an order you agree to them, to our <a href="refund-policy.html">refund policy</a> and <a href="privacy.html">privacy policy</a>.</p>
 <h2>1. Who registers your domain</h2>
 <p>We resell domain registrations through Dynadot, LLC, an ICANN-accredited registrar. The domain is registered with you as the registrant. You also agree to the registrar's registration agreement and to the rules of the registry for your extension, and you acknowledge ICANN's <a href="https://www.icann.org/resources/pages/benefits-2013-09-16-en">Registrant Benefits and Responsibilities</a>.</p>
 <h2>2. Accurate contact details</h2>
 <p>You must provide accurate name, email, phone and address details and keep them current. Registries may suspend domains with false or outdated details, and you may be asked to verify your email.</p>
 <h2>3. Price and payment</h2>
-<p>The price shown at checkout is charged in full through PayPal before we register the domain. Prices may change for future renewals; the price shown when you renew is the price you pay.</p>
+<p>The price shown at checkout is charged in full through Stripe before we register the domain. Prices may change for future renewals; the price shown when you renew is the price you pay.</p>
 <h2>4. Refunds</h2>
 <p>Domain registrations, renewals and transfers are non-refundable once processed. Failed registrations are refunded automatically. Full details are in the <a href="refund-policy.html">refund policy</a>.</p>
 <h2>5. Free domain with a website plan</h2>
@@ -606,12 +748,22 @@ f'''<section class="page-head"><div class="wrap narrow legal"><h1>Domain registr
 <p>Domains do not renew automatically. We email you 30 and 7 days before expiry. If you don't renew, the domain expires and may become available to others after the registry's grace period, which can carry a restoration fee.</p>
 <h2>7. Transfers</h2>
 <p>You can move your domain to another registrar after the first 60 days (a registry rule). We'll unlock it and provide the transfer code at no charge.</p>
-<h2>8. Acceptable use</h2>
-<p>Don't use a domain for spam, phishing, malware, fraud, infringement or anything illegal. We may suspend domains used this way, as required by the registrar and ICANN. Report abuse to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+<h2 id="aup">8. Acceptable use</h2>
+<p>Don't use a domain or hosting plan for spam, phishing, malware, fraud, infringement, adult content involving anyone under 18, hate or harassment, cryptocurrency mining, open proxies, file-sharing of content you don't own, or anything illegal. We may suspend domains and sites used this way without notice, as required by the registrar, our hosting providers and ICANN. Report abuse to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>9. Disputes</h2>
 <p>Trademark disputes over domain names are handled under ICANN's Uniform Domain-Name Dispute-Resolution Policy (UDRP). These terms are governed by the laws of the State of Texas.</p>
 <h2>10. Liability</h2>
 <p>Services are provided as is. To the extent the law allows, our total liability for any claim is limited to the amount you paid us for the affected service in the previous 12 months. We aren't responsible for registry, registrar or third-party outages outside our control.</p>
+<h2 id="hosting">11. Web hosting plans</h2>
+<p><b>Plans and billing.</b> Hosting plans (Free, Starter, Business and Pro) are billed monthly or yearly in advance through Stripe and renew automatically until cancelled. Yearly plans are priced at 10 times the monthly price. Prices may change with 30 days' notice by email.</p>
+<p><b>Cancelling.</b> You can cancel any time from Billing in your portal. Your plan stays active until the end of the period you've paid for, then ends. Static sites are taken offline 7 days after a plan ends; download anything you need before then. WordPress accounts are closed 7 days after the plan ends, and backups are not kept after closure.</p>
+<p><b>Money-back guarantee.</b> New paid hosting plans can be refunded in full within 14 days of the first payment. After that, payments already made are not refunded, except where the law requires. See the <a href="refund-policy.html">refund policy</a>.</p>
+<p><b>Static hosting.</b> Static plans host HTML, CSS, JavaScript, images and other files you upload, on Cloudflare's global network. Server-side code (PHP, databases) is not supported on static plans. Upload size and file limits depend on your plan and are shown on the <a href="hosting.html">hosting page</a>. "Unmetered" bandwidth is for normal website traffic; we may contact you or limit a site that disrupts the service for others.</p>
+<p><b>WordPress hosting.</b> WordPress plans are provided through our hosting partner and set up by our team, usually within one business day. You're responsible for your WordPress content, themes and plugins, including keeping them updated, unless your plan says otherwise.</p>
+<p><b>Your content.</b> You keep ownership of everything you upload. You're responsible for having the rights to it and for keeping your own copy. You give us permission to store and serve it to provide the service.</p>
+<p><b>Free plan.</b> The free plan hosts one static site on a free address and doesn't include a custom domain. We may remove free sites that are inactive for 12 months (with an email first) or that break these terms.</p>
+<p><b>Site moves.</b> Free site moves on paid plans cover copying an existing site to our hosting as it is. Redesigns, rebuilds and fixing broken sites are quoted separately.</p>
+<p><b>Availability.</b> We aim for high availability but don't guarantee uninterrupted service. Planned maintenance and outages at our providers can happen.</p>
 <h2>Contact</h2>
 <p><a href="mailto:{EMAIL}">{EMAIL}</a> · DataSpark Tech LLC, Texas, USA</p>
 </div></section>
