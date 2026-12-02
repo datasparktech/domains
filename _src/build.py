@@ -1,0 +1,597 @@
+#!/usr/bin/env python3
+"""Builds the DataSpark Domains static site (domain.datasparktech.com). Run: python3 _src/build.py"""
+import os, json, datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = 'https://domain.datasparktech.com'
+MAIN = 'https://websites.datasparktech.com'
+EMAIL = 'domains@datasparktech.com'
+UPDATED = 'December 2, 2026'
+V = datetime.datetime.now().strftime('%Y%m%d%H%M')
+
+def px(i, w=1200, h=None):
+    u = f'https://images.pexels.com/photos/{i}/pexels-photo-{i}.jpeg?auto=compress&cs=tinysrgb&w={w}'
+    return u + (f'&h={h}&fit=crop' if h else '')
+
+def img(i, alt, w=1100, h=None, cls='', eager=False):
+    return (f'<img src="{px(i, w, h)}" srcset="{px(i, w // 2, h // 2 if h else None)} {w // 2}w, {px(i, w, h)} {w}w" sizes="(max-width:900px) 100vw, 50vw" '
+            f'alt="{alt}" {"" if eager else "loading=\"lazy\" "}decoding="async"{f" class=\"{cls}\"" if cls else ""}>')
+
+I = {  # inline icons (stroke)
+ 'globe': '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>',
+ 'shield': '<path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
+ 'mail': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ 'layout': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/>',
+ 'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+ 'lock': '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ 'swap': '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+ 'chat': '<path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 10h8M8 13h5"/>',
+ 'pin': '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>',
+ 'pen': '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/>',
+ 'bell': '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ 'route': '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+ 'phone': '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+ 'tag': '<path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+}
+def ico(n): return f'<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{I[n]}</svg></span>'
+
+LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1f33"/><path d="M9 8h7a8 8 0 0 1 0 16H9z" fill="none" stroke="#ffd23f" stroke-width="3"/><circle cx="16" cy="16" r="2.6" fill="#3ddc97"/></svg>'
+
+NAV = [('domains.html', 'Domains'), ('email.html', 'Business email'), ('websites.html', 'Websites'), ('services.html', 'All services'), ('transfer.html', 'Transfer'), ('faq.html', 'Help')]
+
+def search_box(idn='', big=True):
+    return f'''<form class="search" role="search"{f' id="{idn}"' if idn else ''}><label class="sr" for="q{idn}">Find a domain</label><input id="q{idn}" type="text" placeholder="yourbusiness.com" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="submit">Search</button></form>'''
+
+TLDS = '<div class="tlds"><span class="tld"><b>.com</b> $19.99</span><span class="tld"><b>.net</b> $19.99</span><span class="tld"><b>.org</b> $19.99</span><span class="tld"><b>.us</b> $19.99</span><span class="tld"><b>.info</b> $19.99</span><span class="tld"><b>.biz</b> $19.99</span><span class="tld"><b>.co</b> / <b>.io</b> priced in search</span></div>'
+
+def layout(page, title, desc, body, checkout=False):
+    nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == page else ""}>{t}</a>' for h, t in NAV)
+    canon = SITE + '/' + ('' if page == 'index.html' else page)
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Organization", "name": "DataSpark Domains", "parentOrganization": {"@type": "Organization", "name": "DataSpark Tech LLC", "url": MAIN}, "url": SITE, "email": EMAIL, "areaServed": "US"})
+    dlg = '<dialog id="co" aria-labelledby="coT"><div class="dlg"><button class="x" type="button" aria-label="Close">×</button><div id="coBody"></div></div></dialog>' if checkout else ''
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{canon}">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{px(39910848, 1200, 630)}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://images.pexels.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v={V}">
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>
+<div class="bar">New business? Get a <b>$99 website</b> with your first-year domain free. <a href="websites.html">See the offer</a></div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./" aria-label="DataSpark Domains home">{LOGO}DataSpark Domains</a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="nav" id="nav" aria-label="Main">{nav}<a class="cta" href="domains.html#search">Find a domain</a></nav>
+</div></header>
+<main>
+{body}
+</main>
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="brand" href="./" style="color:#fff">{LOGO}DataSpark Domains</a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
+    <div><h4>Help</h4><ul><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
+    <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
+  </div>
+  <div class="foot-bot"><span>© <span id="yr">2026</span> DataSpark Tech LLC. Domains registered through Dynadot, an ICANN-accredited registrar.</span><span>Prices in USD.</span></div>
+</div></footer>
+{dlg}
+<script src="assets/app.js?v={V}" defer></script>
+</body>
+</html>
+'''
+
+def faq(items):
+    return ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items)
+
+def band(h, p, btn, href, cls='sun'):
+    return f'<section><div class="wrap"><div class="band"><div><h2>{h}</h2><p>{p}</p></div><a class="btn {cls}" href="{href}">{btn}</a></div></div></section>'
+
+P = {}
+
+# ---------------- HOME ----------------
+P['index.html'] = ('DataSpark Domains: domains, business email and websites for small businesses',
+ 'Register your business domain for $19.99/yr with free privacy, add business email from Zoho, Google or Microsoft, and get a $99 website. Real people in Texas set it up for you.',
+f'''<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <h1>Your business name, online today.</h1>
+    <p class="lede">Find the perfect domain for $19.99 a year. We include privacy, set up your email and can build the website too, so you can get back to running your business.</p>
+    {search_box()}
+    {TLDS}
+  </div>
+  <div class="hero-photo">
+    {img(39910848, 'Cafe owner smiling and holding a We are open sign inside her shop', 900, 1125, eager=True)}
+    <div class="tag-card a"><span class="dot"></span><span>mainstreetcafe.com<small>Registered · privacy on</small></span></div>
+    <div class="tag-card b">$19.99/yr, no teaser pricing</div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head center"><h2>Everything you need to get online</h2><p>Start with a name. Add what you need, when you need it. Every product is set up by our team, not left to you.</p></div>
+  <div class="grid g4">
+    <a class="card" href="domains.html" style="text-decoration:none;color:inherit">{ico('globe')}<h3>Domain names</h3><p>.com, .net, .org and more for $19.99/yr, with free privacy and DNS.</p></a>
+    <a class="card" href="email.html" style="text-decoration:none;color:inherit">{ico('mail')}<h3>Business email</h3><p>you@yourbusiness.com on Zoho, Google Workspace or Microsoft 365.</p></a>
+    <a class="card" href="websites.html" style="text-decoration:none;color:inherit">{ico('layout')}<h3>Websites</h3><p>A simple, professional site for $99, built and launched for you.</p></a>
+    <a class="card" href="services.html" style="text-decoration:none;color:inherit">{ico('shield')}<h3>Extras included</h3><p>Privacy, forwarding, SSL, renewal reminders and real support.</p></a>
+  </div>
+</div></section>
+
+<section class="tint"><div class="wrap">
+  <div class="promo">
+    <div class="txt">
+      <h2>Just started a business?</h2>
+      <div class="big">$99</div>
+      <p>Get a simple, professional website with your <b>first-year domain free</b> when you stay on our Care plan for the year. See a preview before it goes live. Don't like it? We remake it, or refund the build fee.</p>
+      <a class="btn" href="websites.html">See the new business offer</a>
+    </div>
+    {img(4473093, 'Woman turning the open sign on the blue door of her new cafe', 900, 900)}
+  </div>
+</div></section>
+
+<section><div class="wrap split">
+  <div>
+    <h2>Real people. No upsell maze.</h2>
+    <p class="lede" style="margin-top:14px">Big registrars make money on add-ons you didn't ask for. We keep it simple: one fair price, the useful extras included, and a small team in Texas who answers your email.</p>
+    <ul class="ticks">
+      <li>Same price every year. No $0.99 first year that jumps at renewal.</li>
+      <li>WHOIS privacy, DNS and email forwarding included free.</li>
+      <li>Free setup help: we point your domain at your site or email.</li>
+      <li>Your domain, in your name. Leave any time with a free transfer code.</li>
+    </ul>
+    <a class="btn go" href="domains.html#search">Search for your domain</a>
+  </div>
+  {img(3933017, 'Smiling florist with arms crossed standing at the entrance of her flower shop', 1000, 800)}
+</div></section>
+
+<section class="tint"><div class="wrap">
+  <div class="head center"><h2>How it works</h2><p>From idea to inbox in an afternoon.</p></div>
+  <div class="steps">
+    <div class="step"><h3>Search and register</h3><p>Find an available name and check out with PayPal or card. It's registered in your name within seconds.</p></div>
+    <div class="step"><h3>Pick your extras</h3><p>Add business email or a website, or keep just the domain. Reply to your receipt and we handle the setup.</p></div>
+    <div class="step"><h3>Go live</h3><p>We connect your domain to your site and email, test everything, and send you a short summary.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap split rev">
+  <div>
+    <h2>Email that looks like a real business</h2>
+    <p class="lede" style="margin-top:14px">Customers trust hello@yourbusiness.com more than a free Gmail address. Pick the provider you like and we set up the mailboxes, DNS records and your phone.</p>
+    <div class="grid g3" style="margin:22px 0 26px;gap:12px">
+      <div class="card" style="padding:16px"><b>Zoho Mail</b><div class="muted small">$5/user/mo</div></div>
+      <div class="card" style="padding:16px"><b>Google</b><div class="muted small">$12/user/mo</div></div>
+      <div class="card" style="padding:16px"><b>Microsoft</b><div class="muted small">$12/user/mo</div></div>
+    </div>
+    <a class="btn line" href="email.html">Compare email plans</a>
+  </div>
+  {img(8788815, 'Business owner checking email on a laptop and smartphone', 1000, 800)}
+</div></section>
+
+<section class="ink"><div class="wrap">
+  <div class="head center"><h2>Popular questions</h2></div>
+  <div class="narrow" style="margin:0 auto;color:var(--ink)">
+  {faq([
+   ('Who actually registers my domain?', 'DataSpark Domains is a service of DataSpark Tech LLC. We register domains through Dynadot, an ICANN-accredited registrar, with you listed as the owner.'),
+   ('Is privacy really free?', 'Yes. WHOIS privacy is included on every domain where the extension allows it, so your home address and phone stay out of public lookups.'),
+   ('Can I get a refund on a domain?', 'Domain registrations are final once registered, because the registry fee is paid immediately. If a registration fails, you are refunded automatically. See our <a href="refund-policy.html">refund policy</a>.'),
+   ('Does it auto-renew?', 'No surprise charges. We email you 30 and 7 days before your domain expires with a link to renew at the same price.'),
+  ])}
+  <p style="text-align:center;margin-top:24px"><a class="btn sun" href="faq.html">See all questions</a></p>
+  </div>
+</div></section>
+
+{band('Ready to claim your name?', 'Search takes two seconds. The good names go fast.', 'Find my domain', 'domains.html#search', 'sun')}
+''', True)
+
+# ---------------- DOMAINS ----------------
+P['domains.html'] = ('Domain names for $19.99/yr with free privacy | DataSpark Domains',
+ 'Search and register .com, .net, .org, .us, .info and .biz domains for $19.99 a year. Free WHOIS privacy, DNS, URL and email forwarding, and renewal reminders.',
+f'''<section class="page-head" id="search"><div class="wrap">
+  <h1>Find your domain</h1>
+  <p class="lede">Type a business name or idea. We'll check .com and the other popular endings at once.</p>
+  <div style="max-width:820px;margin-top:26px">{search_box('search')}{TLDS}</div>
+  <div id="results" aria-live="polite"></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>Simple, honest pricing</h2><p>The price you pay to register is the price you pay to renew. Prices are per year, in US dollars.</p></div>
+  <div class="scroll-x"><table class="table">
+    <thead><tr><th>Extension</th><th>Best for</th><th>Register</th><th>Renew</th><th>Transfer in</th></tr></thead>
+    <tbody>
+      <tr><td><b>.com</b></td><td>Almost every business. The one customers type first.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
+      <tr><td><b>.net</b></td><td>A strong backup when the .com is taken.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
+      <tr><td><b>.org</b></td><td>Nonprofits, clubs, churches and community groups.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
+      <tr><td><b>.us</b></td><td>American businesses that want a local feel.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
+      <tr><td><b>.info</b></td><td>Guides, information sites and side projects.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
+      <tr><td><b>.biz</b></td><td>Businesses that want "business" in the name.</td><td class="num">$19.99</td><td class="num">$19.99</td><td class="num">$19.99</td></tr>
+      <tr><td><b>.co</b>, <b>.io</b></td><td>Startups and tech brands.</td><td colspan="3">Shown live in search (registry prices are higher)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted" style="margin-top:12px">Premium names set by the registry are priced individually: <a href="contact.html?topic=premium">request a quote</a>. Domain registrations are non-refundable; see the <a href="refund-policy.html">refund policy</a>.</p>
+</div></section>
+
+<section class="tint"><div class="wrap">
+  <div class="head center"><h2>Included free with every domain</h2></div>
+  <div class="grid g3">
+    <div class="card">{ico('lock')}<h3>WHOIS privacy</h3><p>Your personal address, phone and email are replaced with private contact details in public lookups.</p></div>
+    <div class="card">{ico('route')}<h3>DNS management</h3><p>Point your domain anywhere: your website, Shopify, Squarespace, Wix or your email provider. We'll do it for you on request.</p></div>
+    <div class="card">{ico('arrow')}<h3>URL forwarding</h3><p>Send visitors from your domain to a Facebook page, booking link or existing website.</p></div>
+    <div class="card">{ico('mail')}<h3>Email forwarding</h3><p>Use you@yourdomain.com and have messages forwarded to the inbox you already use.</p></div>
+    <div class="card">{ico('bell')}<h3>Renewal reminders</h3><p>We email you 30 and 7 days before expiry. No auto-charges you didn't approve.</p></div>
+    <div class="card">{ico('swap')}<h3>Free transfer out</h3><p>It's your domain. Ask any time after 60 days and we'll unlock it and send the transfer code.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap split">
+  <div>
+    <h2>Tips for choosing a great name</h2>
+    <ul class="ticks">
+      <li><b>Keep it short and easy to say.</b> If you have to spell it on the phone, it's too hard.</li>
+      <li><b>Go for .com first.</b> It's what most customers type out of habit.</li>
+      <li><b>Add your city or trade</b> when your name is taken: smithplumbingdallas.com works great for local search.</li>
+      <li><b>Skip hyphens and numbers.</b> They are easy to forget and easy to mistype.</li>
+      <li><b>Buy the matching .net</b> if you want to protect your brand from look-alikes.</li>
+    </ul>
+    <a class="btn go" href="#search">Start searching</a>
+  </div>
+  {img(5410081, 'Florist checking an online order on a tablet in her flower shop', 1000, 800)}
+</div></section>
+{band('Already own a domain somewhere else?', 'Move it to us for $19.99. That includes a full year added to your registration.', 'Transfer a domain', 'transfer.html', 'sun')}
+''', True)
+
+# ---------------- EMAIL ----------------
+P['email.html'] = ('Business email on your domain: Zoho, Google Workspace, Microsoft 365 | DataSpark Domains',
+ 'Professional email at your own domain. Zoho Mail $5, Google Workspace or Microsoft 365 $12 per user per month, with free setup of mailboxes, DNS records and your phone.',
+f'''<section class="page-head"><div class="wrap split">
+  <div><h1>Business email that builds trust</h1><p class="lede">hello@yourbusiness.com tells customers you're established. Choose your provider and we handle the whole setup, free.</p>
+  <a class="btn go" href="#plans">Compare plans</a> <a class="btn line" href="contact.html?topic=email" style="margin-left:8px">Talk to us</a></div>
+  {img(7679638, 'Business owner working on a laptop and phone at her desk', 1000, 800, eager=True)}
+</div></section>
+
+<section id="plans"><div class="wrap">
+  <div class="head center"><h2>Pick your provider</h2><p>All three are reliable, secure and work on every phone. Billed monthly, cancel any time.</p></div>
+  <div class="grid g3">
+    <div class="card feature pick"><span class="ribbon">Best value</span>{ico('mail')}<h3>Zoho Mail</h3><div class="price">$5<small> /user/month</small></div><p>Clean, ad-free business email at the lowest price.</p>
+      <ul><li>5 GB storage per user</li><li>Web, iPhone and Android apps</li><li>Spam and virus protection</li><li>Calendar and contacts</li><li>No ads, no data mining</li></ul><a class="btn go" href="contact.html?topic=email-zoho">Get Zoho Mail</a></div>
+    <div class="card feature">{ico('mail')}<h3>Google Workspace</h3><div class="price">$12<small> /user/month</small></div><p>Gmail on your domain, plus the Google tools you know.</p>
+      <ul><li>30 GB storage per user</li><li>Gmail, Calendar, Drive, Docs</li><li>Google Meet video calls</li><li>Works with the Gmail app</li><li>Shared team drives</li></ul><a class="btn" href="contact.html?topic=email-google">Get Google Workspace</a></div>
+    <div class="card feature">{ico('mail')}<h3>Microsoft 365</h3><div class="price">$12<small> /user/month</small></div><p>Outlook on your domain for teams that live in Office.</p>
+      <ul><li>50 GB mailbox, 1 TB OneDrive</li><li>Outlook, Teams, web Office apps</li><li>Works with desktop Outlook</li><li>Shared calendars</li><li>Enterprise-grade security</li></ul><a class="btn" href="contact.html?topic=email-microsoft">Get Microsoft 365</a></div>
+  </div>
+  <p class="small muted" style="text-align:center;margin-top:16px">Prices per mailbox per month. Setup is free. Provider features are set by Zoho, Google and Microsoft and may change.</p>
+</div></section>
+
+<section class="tint"><div class="wrap split rev">
+  <div>
+    <h2>We do the techy part</h2>
+    <ul class="ticks">
+      <li>Create your mailboxes and aliases (sales@, info@, billing@)</li>
+      <li>Add the MX, SPF, DKIM and DMARC records so your mail lands in inboxes, not spam</li>
+      <li>Set up email on your phone and computer over a quick call</li>
+      <li>Move your old emails over from Gmail, Outlook or your old host</li>
+      <li>Add or remove users any time with a quick email</li>
+    </ul>
+    <a class="btn go" href="contact.html?topic=email">Set up my email</a>
+  </div>
+  {img(7821760, 'Person reading an email on a laptop next to a potted plant', 1000, 800)}
+</div></section>
+
+<section><div class="wrap narrow">
+  <div class="head"><h2>Email questions</h2></div>
+  {faq([
+   ('Do I need to buy my domain from you to get email?', 'No. If your domain is registered somewhere else, we can still set up email on it. You just give us access to the DNS settings, or we walk you through it.'),
+   ('Can I keep using the Gmail or Outlook app?', 'Yes. Google Workspace works in the Gmail app and Microsoft 365 in Outlook. Zoho has its own app and also works in your phone\'s built-in mail app.'),
+   ('How is it billed?', 'Monthly, per mailbox, with no contract. Cancel any time before your next month and you won\'t be charged again. Email subscriptions already paid for are not refunded.'),
+   ('What about free email forwarding?', 'Every domain we register includes free email forwarding: you@yourdomain.com can forward to your existing inbox. It\'s a good start, but you can\'t send from your domain the same way, so most businesses upgrade to a real mailbox.'),
+  ])}
+</div></section>
+{band('Look professional in every inbox.', 'Tell us how many people need email and we\'ll have you set up within one business day.', 'Get started', 'contact.html?topic=email', 'sun')}
+''')
+
+# ---------------- WEBSITES ----------------
+P['websites.html'] = ('$99 website with a free first-year domain for new businesses | DataSpark Domains',
+ 'A simple professional website for $99, built by our team, with your first-year domain free when you stay on the Care plan for 12 months. Free preview before launch.',
+f'''<section class="page-head"><div class="wrap split">
+  <div><h1>A real website for $99</h1><p class="lede">Built for new and small businesses. We design it, write it with you and launch it on your domain. Your first-year domain is on us when you stay on the Care plan for the year.</p>
+  <a class="btn go" href="{MAIN}/flash-sale.html">Claim the $99 offer</a> <a class="btn line" href="{MAIN}/demos.html" style="margin-left:8px">See example sites</a></div>
+  {img(3906984, 'Smiling cafe owner standing in her stylish coffee shop', 1000, 800, eager=True)}
+</div></section>
+
+<section><div class="wrap">
+  <div class="head center"><h2>What you get</h2></div>
+  <div class="grid g3">
+    <div class="card">{ico('layout')}<h3>Up to 5 pages</h3><p>Home, services, about, gallery and contact, laid out around what your customers need to know.</p></div>
+    <div class="card">{ico('phone')}<h3>Mobile-first</h3><p>Looks sharp and loads fast on phones, where most of your visitors will find you.</p></div>
+    <div class="card">{ico('pin')}<h3>Set up for Google</h3><p>Page titles, local search basics and Search Console, so nearby customers can find you.</p></div>
+    <div class="card">{ico('globe')}<h3>Free first-year domain</h3><p>We register your domain and connect it, free for the first year on the Care plan.</p></div>
+    <div class="card">{ico('pen')}<h3>Preview first</h3><p>See the finished site before it goes live. Don't like it? We remake it, or refund the $99 build fee.</p></div>
+    <div class="card">{ico('shield')}<h3>Care plan: $39/mo</h3><p>Hosting, SSL, backups, security, small edits and support, with a 12-month minimum.</p></div>
+  </div>
+</div></section>
+
+<section class="tint"><div class="wrap">
+  <div class="promo" style="background:var(--go);color:#fff">
+    <div class="txt"><h2 style="color:#fff">The new business bundle</h2>
+      <p style="color:#d5f0e4">$99 website build + free first-year domain + optional business email. One team, one bill, everything connected.</p>
+      <ul class="ticks"><li style="color:#e6f6ee">Website live in about a week</li><li style="color:#e6f6ee">Domain and SSL included</li><li style="color:#e6f6ee">Add email from $5/user/mo</li><li style="color:#e6f6ee">Add an AI chat assistant for $19/mo</li></ul>
+      <a class="btn sun" href="{MAIN}/flash-sale.html">Start my website</a></div>
+    {img(5920774, 'Food truck owner smiling with arms folded beside his truck', 900, 900)}
+  </div>
+</div></section>
+
+<section><div class="wrap narrow legal">
+  <h2>The fine print, in plain words</h2>
+  <ul>
+    <li>The $99 covers the website build. If you withdraw before approving your preview, it's refunded.</li>
+    <li>After launch, hosting and support continue on the Care plan at $39/month with a 12-month minimum, as described in our <a href="{MAIN}/terms.html">website terms</a>.</li>
+    <li>The domain is free for the first year as long as you stay on the plan. If the plan is cancelled before 12 months, the domain is billed at $30.</li>
+    <li>Domain registrations are non-refundable once registered. Renewals after the first year are $19.99/yr.</li>
+  </ul>
+</div></section>
+{band('Let\'s get your business online.', 'Tell us about your business in a 10-minute form. We\'ll do the rest.', 'Get my free preview', MAIN + '/preview.html', 'sun')}
+''')
+
+# ---------------- SERVICES ----------------
+P['services.html'] = ('All services: domains, email, websites, SSL, forwarding and more | DataSpark Domains',
+ 'Everything DataSpark Domains offers: domain registration and transfers, free privacy, DNS and forwarding, business email, websites, SSL, AI chat assistant, logos and Google Business Profile setup.',
+f'''<section class="page-head"><div class="wrap"><h1>All services</h1><p class="lede">Start with a domain, add what helps. Prices are per year unless shown otherwise, and setup is always done by our team.</p></div></section>
+
+<section style="padding-top:20px"><div class="wrap">
+  <h2 style="font-size:28px;margin-bottom:18px">Domains</h2>
+  <div class="grid g3">
+    <div class="card feature">{ico('globe')}<h3>Domain registration</h3><div class="price">$19.99<small> /yr</small></div><p>.com, .net, .org, .us, .info and .biz. Same price at renewal.</p><a class="btn go sm" href="domains.html#search" style="margin-top:16px">Search</a></div>
+    <div class="card feature">{ico('swap')}<h3>Domain transfer</h3><div class="price">$19.99<small> incl. 1 year</small></div><p>Move a domain from GoDaddy, Namecheap or anywhere else. We guide you through it.</p><a class="btn sm" href="transfer.html" style="margin-top:16px">Transfer</a></div>
+    <div class="card feature">{ico('tag')}<h3>Premium names</h3><div class="price">Quote</div><p>Want a name that's taken or registry-premium? We'll check the price and options.</p><a class="btn sm" href="contact.html?topic=premium" style="margin-top:16px">Ask us</a></div>
+  </div>
+
+  <h2 style="font-size:28px;margin:48px 0 18px">Included free</h2>
+  <div class="grid g4">
+    <div class="card">{ico('lock')}<h3>WHOIS privacy</h3><p>Keeps your personal details private.</p></div>
+    <div class="card">{ico('route')}<h3>DNS hosting</h3><p>Fast, reliable DNS, managed for you.</p></div>
+    <div class="card">{ico('arrow')}<h3>URL forwarding</h3><p>Point your domain at any page.</p></div>
+    <div class="card">{ico('mail')}<h3>Email forwarding</h3><p>Forward you@domain to your inbox.</p></div>
+    <div class="card">{ico('shield')}<h3>SSL certificate</h3><p>Free HTTPS on sites we host.</p></div>
+    <div class="card">{ico('bell')}<h3>Renewal reminders</h3><p>Never lose your name by accident.</p></div>
+    <div class="card">{ico('swap')}<h3>Transfer out</h3><p>Free unlock and transfer code.</p></div>
+    <div class="card">{ico('chat')}<h3>Human support</h3><p>Email a real person in Texas.</p></div>
+  </div>
+
+  <h2 style="font-size:28px;margin:48px 0 18px">Grow your business</h2>
+  <div class="grid g3">
+    <div class="card feature">{ico('mail')}<h3>Business email</h3><div class="price">from $5<small> /user/mo</small></div><p>Zoho Mail, Google Workspace or Microsoft 365, set up for you.</p><a class="btn sm" href="email.html" style="margin-top:16px">Compare</a></div>
+    <div class="card feature">{ico('layout')}<h3>Website</h3><div class="price">$99<small> build</small></div><p>A simple professional site with a free first-year domain on the Care plan ($39/mo).</p><a class="btn sm" href="websites.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature">{ico('chat')}<h3>AI chat assistant</h3><div class="price">$19<small> /mo</small></div><p>Answers your website visitors 24/7 and sends you their details when they want a quote.</p><a class="btn sm" href="{MAIN}/demos/plumbing/" style="margin-top:16px">Try the demo</a></div>
+    <div class="card feature">{ico('pen')}<h3>Simple logo</h3><div class="price">$75</div><p>A clean text logo you can use on your site, cards and social media.</p><a class="btn sm" href="contact.html?topic=logo" style="margin-top:16px">Ask us</a></div>
+    <div class="card feature">{ico('pin')}<h3>Google Business Profile</h3><div class="price">$75</div><p>Set up and optimize your listing so you show up on Google Maps.</p><a class="btn sm" href="contact.html?topic=google-profile" style="margin-top:16px">Ask us</a></div>
+    <div class="card feature">{ico('route')}<h3>Connect a site you already have</h3><div class="price">Free</div><p>Using Shopify, Wix, Squarespace or another host? We'll point your domain at it.</p><a class="btn sm" href="contact.html?topic=connect" style="margin-top:16px">Ask us</a></div>
+  </div>
+</div></section>
+{band('Not sure what you need?', 'Tell us what your business does and we\'ll recommend the simplest setup.', 'Ask our team', 'contact.html', 'sun')}
+''')
+
+# ---------------- TRANSFER ----------------
+P['transfer.html'] = ('Transfer your domain to DataSpark Domains for $19.99 | DataSpark Domains',
+ 'Move your domain from GoDaddy, Namecheap, Squarespace or any registrar for $19.99, including a year added to your registration. Free privacy and human help.',
+f'''<section class="page-head"><div class="wrap split">
+  <div><h1>Bring your domain home</h1><p class="lede">Transfer a domain to us for $19.99. That includes a full year added to your registration, so you lose nothing you've already paid for.</p>
+  <a class="btn go" href="contact.html?topic=transfer">Start a transfer</a></div>
+  {img(3932728, 'Shop owner on her smartphone at the counter of her flower shop', 1000, 800, eager=True)}
+</div></section>
+
+<section><div class="wrap">
+  <div class="head center"><h2>How a transfer works</h2><p>Most transfers finish in 5 to 7 days. Your website and email keep working the whole time.</p></div>
+  <div class="steps">
+    <div class="step"><h3>Unlock and get the code</h3><p>At your current registrar, unlock the domain and request the authorization (EPP) code. We'll show you exactly where to click.</p></div>
+    <div class="step"><h3>Send it to us</h3><p>Use the contact form with your domain and code. We start the transfer and send you a payment link for $19.99.</p></div>
+    <div class="step"><h3>Approve and relax</h3><p>Approve the confirmation email from your old registrar. We copy your DNS settings so nothing goes down.</p></div>
+  </div>
+</div></section>
+
+<section class="tint"><div class="wrap narrow">
+  <div class="head"><h2>Before you transfer</h2></div>
+  <ul class="ticks">
+    <li>The domain must be at least 60 days old and not transferred in the last 60 days (registry rule).</li>
+    <li>It must not expire in the next 14 days. If it does, renew it first or ask us for help.</li>
+    <li>The owner email on the domain must be one you can access, to approve the transfer.</li>
+    <li>Transfer fees are non-refundable once the transfer has started, because the registry fee is paid.</li>
+  </ul>
+  <a class="btn go" href="contact.html?topic=transfer">Start my transfer</a>
+</div></section>
+''')
+
+# ---------------- FAQ ----------------
+GROUPS = [
+ ('Domains', [
+  ('What is a domain name?', 'It\'s your address on the internet, like yourbusiness.com. You use it for your website and for email at your own name.'),
+  ('How long does registration take?', 'Usually a few seconds after payment. You get a confirmation email with your expiry date.'),
+  ('Who owns the domain?', 'You do. The domain is registered with you as the registrant, through Dynadot, an ICANN-accredited registrar.'),
+  ('Why do you need my address and phone?', 'Registries require accurate owner contact details. With free WHOIS privacy, they are not shown publicly.'),
+  ('Can I register for more than one year?', 'Yes, 1, 2, 3 or 5 years at checkout. Longer registrations mean fewer renewals to remember.'),
+  ('What if the name I want is taken?', 'Try a different ending (.net, .us, .co), add your city or trade, or ask us to check whether the owner might sell it.'),
+ ]),
+ ('Billing and refunds', [
+  ('How do I pay?', 'Checkout uses PayPal, which also accepts debit and credit cards without a PayPal account.'),
+  ('Are domains refundable?', 'No. Domain registrations, renewals and transfers are non-refundable once processed, because the registry fee is paid immediately. If a registration fails, you\'re refunded automatically.'),
+  ('Does my domain auto-renew?', 'No. We email you 30 and 7 days before it expires with a link to renew at the same price.'),
+  ('What happens if I forget to renew?', 'Most domains have a short grace period after expiry where you can still renew. After that, a restoration fee may apply, and eventually the name can be released.'),
+  ('Is the free domain with a website really free?', 'Yes for the first year, as long as you stay on the website plan for 12 months. If the plan is cancelled before then, the domain is billed at $30.'),
+ ]),
+ ('Email', [
+  ('Which email provider should I choose?', 'Zoho Mail for the best price, Google Workspace if you love Gmail, Microsoft 365 if your team uses Outlook and Office.'),
+  ('Can you move my old emails?', 'Yes. We can migrate mail from Gmail, Outlook and most other providers when we set you up.'),
+  ('Can I cancel email any time?', 'Yes, email is billed monthly with no contract. Months already paid for are not refunded.'),
+ ]),
+ ('Technical help', [
+  ('Can you connect my domain to Shopify, Wix or Squarespace?', 'Yes, free. Tell us where your site is hosted and we\'ll set the right DNS records.'),
+  ('Is SSL included?', 'Free SSL (HTTPS) is included on websites we host. Most other hosts like Shopify or Squarespace also include it.'),
+  ('How do I move my domain away from you?', 'Email us any time after the first 60 days. We\'ll unlock it and send your transfer code at no charge.'),
+  ('How fast do DNS changes work?', 'Usually within minutes, but some internet providers can take up to 24 to 48 hours to see the change.'),
+ ]),
+]
+P['faq.html'] = ('Questions and answers | DataSpark Domains',
+ 'Answers about registering domains, privacy, renewals, refunds, business email, transfers and connecting your domain to a website.',
+'<section class="page-head"><div class="wrap narrow"><h1>Questions &amp; answers</h1><p class="lede">Can\'t find what you need? <a href="contact.html">Ask our team</a>, we reply within one business day.</p></div></section><section style="padding-top:20px"><div class="wrap narrow">'
+ + ''.join(f'<div class="faq-group"><h2>{g}</h2>{faq(items)}</div>' for g, items in GROUPS) + '</div></section>')
+
+# ---------------- CONTACT ----------------
+P['contact.html'] = ('Contact us | DataSpark Domains',
+ 'Questions about a domain, transfer, business email or website? Email DataSpark Domains and a real person replies within one business day.',
+f'''<section class="page-head"><div class="wrap split">
+  <div><h1>Talk to a real person</h1><p class="lede">Questions, transfers, premium names, email setup or help connecting your domain. We reply within one business day, Monday to Friday.</p>
+  <p><b>Email:</b> <a href="mailto:{EMAIL}">{EMAIL}</a><br><b>Based in:</b> Texas, USA (we work with businesses everywhere)</p></div>
+  <form class="card" id="cform" onsubmit="event.preventDefault();var f=this;location.href='mailto:{EMAIL}?subject='+encodeURIComponent('['+f.topic.value+'] '+(f.name.value||'Question'))+'&body='+encodeURIComponent(f.msg.value+'\\n\\n'+f.name.value+'\\n'+f.email.value+'\\n'+(f.domain.value?'Domain: '+f.domain.value:''));">
+    <label for="c-name">Your name</label><input id="c-name" name="name" type="text" required autocomplete="name">
+    <label for="c-email">Email</label><input id="c-email" name="email" type="email" required autocomplete="email">
+    <label for="c-topic">What can we help with?</label><select id="c-topic" name="topic"><option>General question</option><option>Transfer a domain</option><option>Business email</option><option>Premium domain quote</option><option>Connect my domain</option><option>Website</option><option>Logo or Google profile</option></select>
+    <label for="c-domain">Domain (if any)</label><input id="c-domain" name="domain" type="text" placeholder="yourbusiness.com">
+    <label for="c-msg">Message</label><textarea id="c-msg" name="msg" rows="5" required></textarea>
+    <button class="btn go" type="submit" style="margin-top:16px">Send message</button>
+    <p class="small muted" style="margin-top:10px">This opens your email app with the message ready to send. See our <a href="privacy.html">privacy policy</a>.</p>
+  </form>
+</div></section>
+<script>(function(){{var q=new URLSearchParams(location.search),t=q.get('topic')||'',s=document.getElementById('c-topic'),m={{transfer:'Transfer a domain',premium:'Premium domain quote',connect:'Connect my domain',logo:'Logo or Google profile','google-profile':'Logo or Google profile'}};if(t.indexOf('email')===0)s.value='Business email';else if(m[t])s.value=m[t];if(q.get('domain'))document.getElementById('c-domain').value=q.get('domain');if(t.indexOf('email-')===0)document.getElementById('c-msg').value='I\\'d like '+t.replace('email-','').replace('google','Google Workspace').replace('microsoft','Microsoft 365').replace('zoho','Zoho Mail')+' for ___ people.';}})();</script>
+''')
+
+# ---------------- REFUND ----------------
+P['refund-policy.html'] = ('Refund policy | DataSpark Domains',
+ 'DataSpark Domains refund policy: domain registrations, renewals and transfers are non-refundable; failed registrations are refunded automatically; email is billed monthly.',
+f'''<section class="page-head"><div class="wrap narrow legal"><h1>Refund policy</h1><p class="muted">Last updated {UPDATED}</p></div></section>
+<section style="padding-top:10px"><div class="wrap narrow legal">
+<div class="box"><b>In short:</b> domains are non-refundable once registered, renewed or transferred. If something fails on our side, you get your money back automatically. Monthly services can be cancelled any time.</div>
+<h2>Domain registrations</h2>
+<p>Domain registrations are final and non-refundable once the domain has been registered. The registry and ICANN fees are paid the moment the domain is created and cannot be recovered. Please check the spelling and extension carefully before you buy.</p>
+<h2>Failed registrations</h2>
+<p>If your payment goes through but the registration does not complete (for example, the name was taken seconds earlier), we refund the full amount to your original payment method automatically. Refunds usually appear within 3 to 10 business days, depending on your bank.</p>
+<h2>Renewals and transfers</h2>
+<p>Renewals and transfer fees are non-refundable once processed. Transfers that fail before completion (for example, because the domain was locked or the code was wrong) are refunded in full, or retried at no extra cost if you prefer.</p>
+<h2>Free domain with a website plan</h2>
+<p>When a domain is included free for the first year with a DataSpark website plan, and the plan is cancelled or ends before 12 months, the domain is billed at $30 for that year. The domain stays registered to you.</p>
+<h2>Business email</h2>
+<p>Business email is billed monthly per mailbox. You can cancel any time, and you won't be charged for the following month. Months already paid for are not refunded.</p>
+<h2>Websites and other services</h2>
+<p>Website builds, plans and add-ons are covered by our <a href="{MAIN}/terms.html">website terms</a>. In short: if you withdraw before approving your website preview, the build fee is refunded. The AI chat assistant is billed monthly and can be cancelled any time.</p>
+<h2>Chargebacks</h2>
+<p>If something isn't right, please email us first. We fix most issues within one business day. Disputing a valid charge with your bank instead of contacting us may lead to the domain or service being suspended while the dispute is reviewed.</p>
+<h2>How to request a refund</h2>
+<p>Email <a href="mailto:{EMAIL}">{EMAIL}</a> with your order number and the domain. Approved refunds go back to your original payment method.</p>
+</div></section>
+''')
+
+# ---------------- PRIVACY ----------------
+P['privacy.html'] = ('Privacy policy | DataSpark Domains',
+ 'How DataSpark Domains collects, uses, shares and protects your personal information when you register domains or buy email and website services.',
+f'''<section class="page-head"><div class="wrap narrow legal"><h1>Privacy policy</h1><p class="muted">Last updated {UPDATED}</p></div></section>
+<section style="padding-top:10px"><div class="wrap narrow legal">
+<div class="box"><b>Our promise:</b> we collect only what we need to register your domain and provide your services. We never sell your personal information, and we don't use advertising trackers on this site.</div>
+<p>This policy explains how DataSpark Tech LLC ("DataSpark", "we", "us") handles personal information on domain.datasparktech.com and when providing domain, email and related services. Our website-building services at websites.datasparktech.com are covered by the <a href="{MAIN}/privacy.html">DataSpark website privacy policy</a>.</p>
+
+<h2>Information we collect</h2>
+<ul>
+<li><b>Registrant details you provide:</b> name, business name, email, phone and postal address. Domain registries and ICANN require these for every domain.</li>
+<li><b>Order details:</b> the domains you search for and buy, registration length, add-ons you choose and order history.</li>
+<li><b>Payment confirmation:</b> payments are processed by PayPal. We receive a payment ID and status, never your full card number.</li>
+<li><b>Messages:</b> what you send us by email or the contact form.</li>
+<li><b>Basic technical data:</b> to prevent abuse, we keep a one-way scrambled (hashed) version of your IP address with searches and orders. We do not store your raw IP address for this purpose.</li>
+</ul>
+
+<h2>How we use it</h2>
+<ul>
+<li>To register, renew, transfer and manage your domains, as required by the registry and ICANN rules.</li>
+<li>To process payments, send receipts, renewal reminders and service messages.</li>
+<li>To set up email, websites or other services you ask for.</li>
+<li>To answer your questions and provide support.</li>
+<li>To prevent fraud and abuse, and to meet legal obligations.</li>
+<li>Occasionally, to tell you about related DataSpark services. Every such email has an unsubscribe link, and you can opt out at any time.</li>
+</ul>
+
+<h2>Who we share it with</h2>
+<p>We share personal information only with providers that help us deliver your services, and only what they need:</p>
+<ul>
+<li><b>Dynadot, LLC</b> (our ICANN-accredited registrar) and the <b>domain registries</b>, who must receive registrant data to register your domain. ICANN rules may require registrars to escrow or disclose registration data in limited cases, such as legitimate legal requests.</li>
+<li><b>PayPal</b> for payment processing.</li>
+<li><b>Zoho, Google or Microsoft</b> if you order business email from them.</li>
+<li><b>Supabase</b> (secure database hosting), <b>Resend</b> (transactional email delivery) and <b>GitHub</b> (website hosting).</li>
+<li>Authorities or other parties when required by law, to respond to valid legal process, or to protect the rights and safety of our customers and others.</li>
+</ul>
+<p>We do not sell or rent your personal information, and we do not share it for cross-context behavioral advertising.</p>
+
+<h2>WHOIS privacy</h2>
+<p>Free WHOIS privacy is enabled on every domain where the extension allows it, so your personal contact details are replaced with private contact details in public WHOIS/RDAP lookups. Some extensions, such as .us, do not allow privacy; we'll tell you before you buy one of those.</p>
+
+<h2>Cookies and tracking</h2>
+<p>This site does not use advertising or analytics cookies. Fonts are loaded from Google Fonts and images from Pexels, which may receive your IP address as part of delivering those files. PayPal sets its own cookies when you open the checkout.</p>
+
+<h2>How long we keep it</h2>
+<p>We keep registration and order records for as long as you have a domain or service with us, and for up to 7 years afterwards for tax, accounting and legal purposes, or longer where the law or registry rules require it. Abuse-prevention logs are kept for up to 12 months.</p>
+
+<h2>Security</h2>
+<p>Data is encrypted in transit (HTTPS) and stored with access limited to the people who need it, protected by two-step verification. No system is perfectly secure, but we take reasonable measures and will notify you as the law requires if a breach affects your information.</p>
+
+<h2>Your rights and choices</h2>
+<p>You can ask us to access, correct, delete or export your personal information, or to stop marketing emails. Some data must be kept while your domain is registered, because registries require accurate owner details. Depending on where you live (for example, California under the CCPA/CPRA, or other US states with privacy laws), you may have additional rights; we honor them for all customers. We won't treat you differently for exercising your rights.</p>
+<p>To make a request, email <a href="mailto:{EMAIL}">{EMAIL}</a>. We'll verify your identity and respond within 30 days.</p>
+
+<h2>Children</h2>
+<p>Our services are for businesses and adults. We don't knowingly collect information from anyone under 16.</p>
+
+<h2>International customers</h2>
+<p>We're based in the United States, and our providers process data in the US. By using our services from outside the US, you understand your information will be processed there.</p>
+
+<h2>Changes</h2>
+<p>If we make material changes to this policy, we'll update the date above and, where appropriate, email active customers.</p>
+
+<h2>Contact</h2>
+<p>DataSpark Tech LLC, Texas, USA · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+</div></section>
+''')
+
+# ---------------- TERMS ----------------
+P['terms.html'] = ('Domain registration terms | DataSpark Domains',
+ 'Terms for domain registration, renewals, transfers, privacy and acceptable use at DataSpark Domains, a service of DataSpark Tech LLC.',
+f'''<section class="page-head"><div class="wrap narrow legal"><h1>Domain registration terms</h1><p class="muted">Effective {UPDATED}</p></div></section>
+<section style="padding-top:10px"><div class="wrap narrow legal">
+<p>DataSpark Domains is a service of DataSpark Tech LLC, Texas ("we"). These terms cover domains and related services you buy at domain.datasparktech.com. By placing an order you agree to them, to our <a href="refund-policy.html">refund policy</a> and <a href="privacy.html">privacy policy</a>.</p>
+<h2>1. Who registers your domain</h2>
+<p>We resell domain registrations through Dynadot, LLC, an ICANN-accredited registrar. The domain is registered with you as the registrant. You also agree to the registrar's registration agreement and to the rules of the registry for your extension, and you acknowledge ICANN's <a href="https://www.icann.org/resources/pages/benefits-2013-09-16-en">Registrant Benefits and Responsibilities</a>.</p>
+<h2>2. Accurate contact details</h2>
+<p>You must provide accurate name, email, phone and address details and keep them current. Registries may suspend domains with false or outdated details, and you may be asked to verify your email.</p>
+<h2>3. Price and payment</h2>
+<p>The price shown at checkout is charged in full through PayPal before we register the domain. Prices may change for future renewals; the price shown when you renew is the price you pay.</p>
+<h2>4. Refunds</h2>
+<p>Domain registrations, renewals and transfers are non-refundable once processed. Failed registrations are refunded automatically. Full details are in the <a href="refund-policy.html">refund policy</a>.</p>
+<h2>5. Free domain with a website plan</h2>
+<p>When a domain is included free for the first year with a DataSpark website plan, and the plan is cancelled or ends before 12 months, the domain is billed at $30 for that year.</p>
+<h2>6. Renewals and expiry</h2>
+<p>Domains do not renew automatically. We email you 30 and 7 days before expiry. If you don't renew, the domain expires and may become available to others after the registry's grace period, which can carry a restoration fee.</p>
+<h2>7. Transfers</h2>
+<p>You can move your domain to another registrar after the first 60 days (a registry rule). We'll unlock it and provide the transfer code at no charge.</p>
+<h2>8. Acceptable use</h2>
+<p>Don't use a domain for spam, phishing, malware, fraud, infringement or anything illegal. We may suspend domains used this way, as required by the registrar and ICANN. Report abuse to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+<h2>9. Disputes</h2>
+<p>Trademark disputes over domain names are handled under ICANN's Uniform Domain-Name Dispute-Resolution Policy (UDRP). These terms are governed by the laws of the State of Texas.</p>
+<h2>10. Liability</h2>
+<p>Services are provided as is. To the extent the law allows, our total liability for any claim is limited to the amount you paid us for the affected service in the previous 12 months. We aren't responsible for registry, registrar or third-party outages outside our control.</p>
+<h2>Contact</h2>
+<p><a href="mailto:{EMAIL}">{EMAIL}</a> · DataSpark Tech LLC, Texas, USA</p>
+</div></section>
+''')
+
+P['404.html'] = ('Page not found | DataSpark Domains', 'This page does not exist.',
+ f'<section class="page-head" style="padding:100px 0"><div class="wrap narrow"><h1>That page wandered off.</h1><p class="lede">But your perfect domain might still be available.</p><div style="margin-top:24px">{search_box()}</div></div></section>')
+
+CHECKOUT_PAGES = {'index.html', 'domains.html'}
+for name, (title, desc, body, *_) in P.items():
+    with open(os.path.join(ROOT, name), 'w') as f:
+        f.write(layout(name, title, desc, body, checkout=name in CHECKOUT_PAGES))
+
+pages = [p for p in P if p != '404.html']
+with open(os.path.join(ROOT, 'sitemap.xml'), 'w') as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}/{"" if p == "index.html" else p}</loc></url>' for p in pages) + '</urlset>\n')
+print('Built', len(P), 'pages')
