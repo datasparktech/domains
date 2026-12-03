@@ -242,7 +242,8 @@
   var hp = $('#plans');
   if (hp) {
     var state = { type: 'static', interval: 'month' };
-    var PRICES = { free: 0, starter: 5, business: 12, pro: 25 };
+    var PRICES = { free: 0 }; // monthly prices printed on the plan cards from the price list
+    document.querySelectorAll('[data-tier][data-month]').forEach(function (c) { PRICES[c.dataset.tier] = Number(c.dataset.month); });
     function paint() {
       document.querySelectorAll('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.type === state.type); });
       document.querySelectorAll('[data-interval]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.interval === state.interval); });
@@ -281,7 +282,7 @@
           if (!v('h_name') || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v('h_email'))) { herr.textContent = 'Please add your name and a valid email.'; return; }
           if (!$('#h_agree').checked) { herr.textContent = 'Please accept the hosting terms.'; return; }
           go.disabled = true; go.textContent = 'One moment…';
-          post(PAY, { action: 'hosting_checkout', tier: tier, type: state.type, interval: state.interval, name: v('h_name'), email: v('h_email'), business: v('h_biz'), domain: v('h_dom'), move: mv ? mv.checked : false, move_details: v('h_md'), agree: true })
+          post(PAY, { action: 'hosting_checkout', tier: tier, type: state.type, interval: state.interval, shown_price: tier === 'free' ? 0 : (state.interval === 'year' ? PRICES[tier] * 10 : PRICES[tier]), name: v('h_name'), email: v('h_email'), business: v('h_biz'), domain: v('h_dom'), move: mv ? mv.checked : false, move_details: v('h_md'), agree: true })
             .then(function (j) {
               if (j.url) { location.href = j.url; return; }
               hb.innerHTML = '<div class="done"><h2>Your free site is ready to upload.</h2><p>We emailed you a link. Sign in to your portal with <b>' + esc(v('h_email')) + '</b>, open <b>Hosting</b>, and upload your site as a ZIP. It goes live in seconds.</p><a class="btn go" href="' + esc(j.next) + '#hosting">Open my portal</a></div>';
@@ -329,7 +330,7 @@
           if (ssl && !v('p_dom')) { perr.textContent = 'Enter the domain the certificate is for.'; return; }
           if (!$('#p_agree').checked) { perr.textContent = 'Please accept the terms.'; return; }
           go.disabled = true; go.textContent = 'One moment…';
-          post(PAY, { action: 'hosting_checkout', product: b.dataset.product, interval: state.interval, name: v('p_name'), email: v('p_email'), business: v('p_biz'), domain: v('p_dom'), move_details: v('p_notes'), agree: true })
+          post(PAY, { action: 'hosting_checkout', product: b.dataset.product, interval: state.interval, shown_price: ssl ? m : (y ? m * 10 : m), name: v('p_name'), email: v('p_email'), business: v('p_biz'), domain: v('p_dom'), move_details: v('p_notes'), agree: true })
             .then(function (j) { if (j.url) location.href = j.url; else throw new Error(j.error || 'Checkout could not start'); })
             .catch(function (err) { perr.textContent = err.message; go.disabled = false; go.textContent = 'Try again'; });
         });

@@ -1,0 +1,496 @@
+{
+ "catalog": [
+  {
+   "id": "ada_audit",
+   "price": 149,
+   "every": null
+  },
+  {
+   "id": "ada_monitor",
+   "price": 19,
+   "every": "month"
+  },
+  {
+   "id": "ads_mgmt",
+   "price": 199,
+   "every": "month"
+  },
+  {
+   "id": "assistant",
+   "price": 19,
+   "every": "month"
+  },
+  {
+   "id": "booking",
+   "price": 15,
+   "every": "month"
+  },
+  {
+   "id": "brand_starter",
+   "price": 99,
+   "every": null
+  },
+  {
+   "id": "branding",
+   "price": 249,
+   "every": null
+  },
+  {
+   "id": "care",
+   "price": 39,
+   "every": "month"
+  },
+  {
+   "id": "care_any",
+   "price": 29,
+   "every": "month"
+  },
+  {
+   "id": "care_year",
+   "price": 390,
+   "every": "year"
+  },
+  {
+   "id": "content",
+   "price": 99,
+   "every": "month"
+  },
+  {
+   "id": "ded_d",
+   "price": 139,
+   "every": "month"
+  },
+  {
+   "id": "ded_e3",
+   "price": 119,
+   "every": "month"
+  },
+  {
+   "id": "ded_s6",
+   "price": 169,
+   "every": "month"
+  },
+  {
+   "id": "extra_page",
+   "price": 50,
+   "every": null
+  },
+  {
+   "id": "flash",
+   "price": 99,
+   "every": null
+  },
+  {
+   "id": "gbp",
+   "price": 75,
+   "every": null
+  },
+  {
+   "id": "gbp_care",
+   "price": 29,
+   "every": "month"
+  },
+  {
+   "id": "gbp_mgmt",
+   "price": 49,
+   "every": "month"
+  },
+  {
+   "id": "host_business",
+   "price": 12,
+   "every": "month"
+  },
+  {
+   "id": "host_pro",
+   "price": 25,
+   "every": "month"
+  },
+  {
+   "id": "host_starter",
+   "price": 5,
+   "every": "month"
+  },
+  {
+   "id": "listings",
+   "price": 29,
+   "every": "month"
+  },
+  {
+   "id": "logo",
+   "price": 75,
+   "every": null
+  },
+  {
+   "id": "m365_setup",
+   "price": 49,
+   "every": null
+  },
+  {
+   "id": "mailbox",
+   "price": 60,
+   "every": "year"
+  },
+  {
+   "id": "migration",
+   "price": 99,
+   "every": null
+  },
+  {
+   "id": "pro",
+   "price": 59,
+   "every": "month"
+  },
+  {
+   "id": "pro_year",
+   "price": 590,
+   "every": "year"
+  },
+  {
+   "id": "receptionist",
+   "price": 79,
+   "every": "month"
+  },
+  {
+   "id": "reputation",
+   "price": 39,
+   "every": "month"
+  },
+  {
+   "id": "rush",
+   "price": 100,
+   "every": null
+  },
+  {
+   "id": "semi_l",
+   "price": 29,
+   "every": "month"
+  },
+  {
+   "id": "semi_xl",
+   "price": 45,
+   "every": "month"
+  },
+  {
+   "id": "seo",
+   "price": 149,
+   "every": "month"
+  },
+  {
+   "id": "social",
+   "price": 99,
+   "every": "month"
+  },
+  {
+   "id": "ssl_std",
+   "price": 39,
+   "every": "year"
+  },
+  {
+   "id": "ssl_wild",
+   "price": 149,
+   "every": "year"
+  },
+  {
+   "id": "starter",
+   "price": 350,
+   "every": null
+  },
+  {
+   "id": "starter_bundle",
+   "price": 299,
+   "every": null
+  },
+  {
+   "id": "store_build",
+   "price": 699,
+   "every": null
+  },
+  {
+   "id": "store_monthly",
+   "price": 79,
+   "every": "month"
+  },
+  {
+   "id": "template",
+   "price": 19,
+   "every": "month"
+  },
+  {
+   "id": "vps_16",
+   "price": 84,
+   "every": "month"
+  },
+  {
+   "id": "vps_4",
+   "price": 24,
+   "every": "month"
+  },
+  {
+   "id": "vps_8",
+   "price": 44,
+   "every": "month"
+  },
+  {
+   "id": "workspace_setup",
+   "price": 49,
+   "every": null
+  }
+ ],
+ "domains": [
+  {
+   "tld": "com",
+   "first_year": 17.99,
+   "renewal": 17.99
+  },
+  {
+   "tld": "net",
+   "first_year": 12.99,
+   "renewal": 18.99
+  },
+  {
+   "tld": "org",
+   "first_year": 12.99,
+   "renewal": 17.99
+  },
+  {
+   "tld": "co",
+   "first_year": 9.99,
+   "renewal": 37.99
+  },
+  {
+   "tld": "us",
+   "first_year": 8.99,
+   "renewal": 12.99
+  },
+  {
+   "tld": "io",
+   "first_year": 39.99,
+   "renewal": 64.99
+  },
+  {
+   "tld": "xyz",
+   "first_year": 4.99,
+   "renewal": 19.99
+  },
+  {
+   "tld": "info",
+   "first_year": 7.99,
+   "renewal": 28.99
+  },
+  {
+   "tld": "biz",
+   "first_year": 6.99,
+   "renewal": 24.99
+  },
+  {
+   "tld": "me",
+   "first_year": 6.99,
+   "renewal": 22.99
+  },
+  {
+   "tld": "dev",
+   "first_year": 18.99,
+   "renewal": 18.99
+  },
+  {
+   "tld": "app",
+   "first_year": 19.99,
+   "renewal": 19.99
+  },
+  {
+   "tld": "page",
+   "first_year": 16.99,
+   "renewal": 16.99
+  },
+  {
+   "tld": "pro",
+   "first_year": 7.99,
+   "renewal": 28.99
+  },
+  {
+   "tld": "llc",
+   "first_year": 16.99,
+   "renewal": 41.99
+  },
+  {
+   "tld": "online",
+   "first_year": 5.99,
+   "renewal": 35.99
+  },
+  {
+   "tld": "site",
+   "first_year": 5.99,
+   "renewal": 32.99
+  },
+  {
+   "tld": "website",
+   "first_year": 5.99,
+   "renewal": 27.99
+  },
+  {
+   "tld": "space",
+   "first_year": 5.99,
+   "renewal": 27.99
+  },
+  {
+   "tld": "shop",
+   "first_year": 5.99,
+   "renewal": 38.99
+  },
+  {
+   "tld": "store",
+   "first_year": 6.99,
+   "renewal": 49.99
+  },
+  {
+   "tld": "tech",
+   "first_year": 12.99,
+   "renewal": 59.99
+  },
+  {
+   "tld": "cloud",
+   "first_year": 7.99,
+   "renewal": 27.99
+  },
+  {
+   "tld": "blog",
+   "first_year": 7.99,
+   "renewal": 27.99
+  },
+  {
+   "tld": "club",
+   "first_year": 4.99,
+   "renewal": 21.99
+  },
+  {
+   "tld": "live",
+   "first_year": 5.99,
+   "renewal": 38.99
+  },
+  {
+   "tld": "life",
+   "first_year": 6.99,
+   "renewal": 41.99
+  },
+  {
+   "tld": "world",
+   "first_year": 6.99,
+   "renewal": 44.99
+  },
+  {
+   "tld": "agency",
+   "first_year": 7.99,
+   "renewal": 34.99
+  },
+  {
+   "tld": "studio",
+   "first_year": 17.99,
+   "renewal": 49.99
+  },
+  {
+   "tld": "design",
+   "first_year": 8.99,
+   "renewal": 55.99
+  },
+  {
+   "tld": "business",
+   "first_year": 6.99,
+   "renewal": 25.99
+  },
+  {
+   "tld": "company",
+   "first_year": 6.99,
+   "renewal": 25.99
+  },
+  {
+   "tld": "group",
+   "first_year": 10.99,
+   "renewal": 29.99
+  },
+  {
+   "tld": "services",
+   "first_year": 13.99,
+   "renewal": 41.99
+  },
+  {
+   "tld": "solutions",
+   "first_year": 7.99,
+   "renewal": 38.99
+  },
+  {
+   "tld": "consulting",
+   "first_year": 27.99,
+   "renewal": 52.99
+  },
+  {
+   "tld": "digital",
+   "first_year": 6.99,
+   "renewal": 41.99
+  },
+  {
+   "tld": "marketing",
+   "first_year": 10.99,
+   "renewal": 41.99
+  },
+  {
+   "tld": "media",
+   "first_year": 9.99,
+   "renewal": 48.99
+  },
+  {
+   "tld": "photography",
+   "first_year": 10.99,
+   "renewal": 39.99
+  },
+  {
+   "tld": "restaurant",
+   "first_year": 19.99,
+   "renewal": 69.99
+  },
+  {
+   "tld": "cafe",
+   "first_year": 9.99,
+   "renewal": 55.99
+  },
+  {
+   "tld": "salon",
+   "first_year": 16.99,
+   "renewal": 59.99
+  },
+  {
+   "tld": "fitness",
+   "first_year": 10.99,
+   "renewal": 41.99
+  },
+  {
+   "tld": "health",
+   "first_year": 8.99,
+   "renewal": 72.99
+  },
+  {
+   "tld": "construction",
+   "first_year": 13.99,
+   "renewal": 41.99
+  },
+  {
+   "tld": "events",
+   "first_year": 14.99,
+   "renewal": 59.99
+  },
+  {
+   "tld": "academy",
+   "first_year": 17.99,
+   "renewal": 52.99
+  },
+  {
+   "tld": "church",
+   "first_year": 11.99,
+   "renewal": 59.99
+  },
+  {
+   "tld": "homes",
+   "first_year": 4.99,
+   "renewal": 19.99
+  }
+ ]
+}

@@ -9,6 +9,42 @@ EMAIL = 'domains@datasparktech.com'
 UPDATED = 'December 2, 2026'
 V = datetime.datetime.now().strftime('%Y%m%d%H%M')
 
+# ---- prices come from the one price list (Admin > Prices): public.catalog (hosting, servers, SSL, mailbox) and
+# public.domain_prices. Read live at build time; prices.json is the saved copy used if the database can't be reached.
+import urllib.request as _ureq
+_PFILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prices.json')
+def _load_prices():
+    key = 'sb_publishable_lBhvNR5RXAWnSq1cJAeiFQ_TJJDtO-u'
+    base = 'https://toptsrkvtjckqjeiplfa.supabase.co/rest/v1/'
+    get = lambda q: json.load(_ureq.urlopen(_ureq.Request(base + q, headers={'apikey': key, 'Authorization': 'Bearer ' + key}), timeout=15))
+    try:
+        data = {'catalog': sorted(get('catalog?select=id,price,every'), key=lambda r: r['id']),
+                'domains': get('domain_prices?select=tld,first_year,renewal&active=eq.true&order=sort')}
+        if not data['catalog'] or not data['domains']: raise ValueError('empty price list')
+        new = json.dumps(data, indent=1) + '\n'
+        if not os.path.exists(_PFILE) or open(_PFILE).read() != new: open(_PFILE, 'w').write(new)
+        print(f"Prices: {len(data['catalog'])} price list items and {len(data['domains'])} domain endings from the price list")
+    except Exception as e:
+        data = json.load(open(_PFILE)); print('Prices: using saved prices.json (' + type(e).__name__ + ')')
+    return data
+_P = _load_prices()
+def _num(v):
+    v = float(v); return int(v) if v == int(v) else v
+CAT = {r['id']: _num(r['price']) for r in _P['catalog']}
+HOST = {'free': 0, 'starter': CAT['host_starter'], 'business': CAT['host_business'], 'pro': CAT['host_pro']}
+MAILBOX = CAT['mailbox']
+# Price tokens in page text, filled in when each page is written: %%P:id%% = price, %%Y:id%% = price x 10 (yearly hosting),
+# %%P:a,b,c%% = the lowest of those. Keeps written copy in step with the price list.
+import re as _re
+def _money(v): return f'${v:,}' if isinstance(v, int) else f'${v:,.2f}'
+def fill_prices(html):
+    def f(m):
+        ids = m.group(2).split(','); v = min(CAT[i] for i in ids)
+        return _money(v * 10 if m.group(1) == 'Y' else v)
+    out = _re.sub(r'%%([PY]):([a-z0-9_,]+)%%', f, html)
+    assert '%%P:' not in out and '%%Y:' not in out, 'unfilled price token'
+    return out
+
 def px(i, w=1200, h=None):
     u = f'https://images.pexels.com/photos/{i}/pexels-photo-{i}.jpeg?auto=compress&cs=tinysrgb&w={w}'
     return u + (f'&h={h}&fit=crop' if h else '')
@@ -42,18 +78,8 @@ NAV = [('domains.html', 'Domains'), ('hosting.html', 'Hosting'), ('email.html', 
 def search_box(idn='', big=True):
     return f'''<form class="search" role="search"{f' id="{idn}"' if idn else ''}><label class="sr" for="q{idn}">Find a domain</label><input id="q{idn}" type="text" placeholder="yourbusiness.com" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="submit">Search</button></form>'''
 
-# Same table as the domains edge function (first year, renewal). Keep both in step.
-PRICES = {
- 'com': (17.99, 17.99), 'net': (12.99, 18.99), 'org': (12.99, 17.99), 'co': (9.99, 37.99), 'us': (8.99, 12.99), 'io': (39.99, 64.99),
- 'xyz': (4.99, 19.99), 'info': (7.99, 28.99), 'biz': (6.99, 24.99), 'me': (6.99, 22.99), 'dev': (18.99, 18.99), 'app': (19.99, 19.99),
- 'page': (16.99, 16.99), 'pro': (7.99, 28.99), 'llc': (16.99, 41.99), 'online': (5.99, 35.99), 'site': (5.99, 32.99), 'website': (5.99, 27.99),
- 'space': (5.99, 27.99), 'shop': (5.99, 38.99), 'store': (6.99, 49.99), 'tech': (12.99, 59.99), 'cloud': (7.99, 27.99), 'blog': (7.99, 27.99),
- 'club': (4.99, 21.99), 'live': (5.99, 38.99), 'life': (6.99, 41.99), 'world': (6.99, 44.99), 'agency': (7.99, 34.99), 'studio': (17.99, 49.99),
- 'design': (8.99, 55.99), 'business': (6.99, 25.99), 'company': (6.99, 25.99), 'group': (10.99, 29.99), 'services': (13.99, 41.99),
- 'solutions': (7.99, 38.99), 'consulting': (27.99, 52.99), 'digital': (6.99, 41.99), 'marketing': (10.99, 41.99), 'media': (9.99, 48.99),
- 'photography': (10.99, 39.99), 'restaurant': (19.99, 69.99), 'cafe': (9.99, 55.99), 'salon': (16.99, 59.99), 'fitness': (10.99, 41.99),
- 'health': (8.99, 72.99), 'construction': (13.99, 41.99), 'events': (14.99, 59.99), 'academy': (17.99, 52.99), 'church': (11.99, 59.99), 'homes': (4.99, 19.99),
-}
+# Domain prices per ending (first year, renewal), from public.domain_prices.
+PRICES = {r['tld']: (float(r['first_year']), float(r['renewal'])) for r in _P['domains']}
 def pr(t, i=0): return f"${PRICES[t][i]:.2f}"
 TLDS = '<div class="tlds">' + ''.join(f'<span class="tld"><b>.{t}</b> {pr(t)}</span>' for t in ['com', 'net', 'org', 'co', 'us', 'xyz', 'io']) + '<span class="tld"><a href="domains.html#prices">All 50 prices</a></span></div>'
 PRICE_GROUPS = [
@@ -69,7 +95,7 @@ def price_rows():
         out.append(f'<tr class="grp"><th colspan="4">{g}</th></tr>')
         for t, note in items:
             f, r = PRICES[t]
-            out.append(f'<tr><td><b>.{t}</b></td><td>{note or ""}</td><td class="num">${f:.2f}</td><td class="num">${r:.2f}</td></tr>')
+            out.append(f'<tr data-item="tld:{t}" data-price="{f:.2f}" data-renew="{r:.2f}"><td><b>.{t}</b></td><td>{note or ""}</td><td class="num">${f:.2f}</td><td class="num">${r:.2f}</td></tr>')
     return ''.join(out)
 
 def layout(page, title, desc, body, checkout=False):
@@ -148,7 +174,7 @@ f'''<section class="hero"><div class="wrap hero-grid">
     <a class="card" href="domains.html" style="text-decoration:none;color:inherit">{ico('globe')}<h3>Domain names</h3><p>.com for {pr('com')}/yr and 50 other endings, with free privacy and DNS.</p></a>
     <a class="card" href="email.html" style="text-decoration:none;color:inherit">{ico('mail')}<h3>Business email</h3><p>you@yourbusiness.com on Zoho, Google Workspace or Microsoft 365.</p></a>
     <a class="card" href="websites.html" style="text-decoration:none;color:inherit">{ico('layout')}<h3>Websites</h3><p>A simple, professional site for $99, built and launched for you.</p></a>
-    <a class="card" href="hosting.html" style="text-decoration:none;color:inherit">{ico('shield')}<h3>Web hosting</h3><p>Free static hosting, or your domain and WordPress from $5/mo, with free SSL.</p></a>
+    <a class="card" href="hosting.html" style="text-decoration:none;color:inherit">{ico('shield')}<h3>Web hosting</h3><p>Free static hosting, or your domain and WordPress from %%P:host_starter%%/mo, with free SSL.</p></a>
   </div>
 </div></section>
 
@@ -215,7 +241,7 @@ f'''<section class="hero"><div class="wrap hero-grid">
   </div>
 </div></section>
 
-{band('Domain, email and hosting together', f'Save 15% on your first year when you buy all three. A .com bundle starts at ${round((120+60+PRICES["com"][0])*0.85,2):.2f}.', 'Build my bundle', 'bundle.html', 'go')}
+{band('Domain, email and hosting together', f'Save 15% on your first year when you buy all three. A .com bundle starts at ${round((HOST["business"]*10+MAILBOX+PRICES["com"][0])*0.85,2):.2f}.', 'Build my bundle', 'bundle.html', 'go')}
 {band('Ready to claim your name?', 'Search takes two seconds. The good names go fast.', 'Find my domain', 'domains.html#search', 'sun')}
 ''', True)
 
@@ -334,7 +360,7 @@ f'''<section class="page-head"><div class="wrap split">
     <div class="card">{ico('pin')}<h3>Set up for Google</h3><p>Page titles, local search basics and Search Console, so nearby customers can find you.</p></div>
     <div class="card">{ico('globe')}<h3>Free first-year domain</h3><p>We register your domain and connect it, free for the first year on the Care plan.</p></div>
     <div class="card">{ico('pen')}<h3>Preview first</h3><p>See the finished site before it goes live. Don't like it? We remake it, or refund the $99 build fee.</p></div>
-    <div class="card">{ico('shield')}<h3>Care plan: $39/mo</h3><p>Hosting, SSL, backups, security, small edits and support, with a 12-month minimum.</p></div>
+    <div class="card">{ico('shield')}<h3>Care plan: %%P:care%%/mo</h3><p>Hosting, SSL, backups, security, small edits and support, with a 12-month minimum.</p></div>
   </div>
 </div></section>
 
@@ -352,7 +378,7 @@ f'''<section class="page-head"><div class="wrap split">
   <h2>The fine print, in plain words</h2>
   <ul>
     <li>The $99 covers the website build. If you withdraw before approving your preview, it's refunded.</li>
-    <li>After launch, hosting and support continue on the Care plan at $39/month with a 12-month minimum, as described in our <a href="{MAIN}/terms.html">website terms</a>.</li>
+    <li>After launch, hosting and support continue on the Care plan at %%P:care%%/month with a 12-month minimum, as described in our <a href="{MAIN}/terms.html">website terms</a>.</li>
     <li>The domain is free for the first year as long as you stay on the plan. If the plan is cancelled before 12 months, the domain is billed at $30.</li>
     <li>Domain registrations are non-refundable once registered. Renewals are charged at the renewal price shown for that ending when you bought it (for example, .com renews at {pr('com',1)}/yr).</li>
   </ul>
@@ -414,12 +440,15 @@ SERVERS = {
    ('ssl_wild', 'Wildcard SSL', 149, ['Secures every subdomain', '*.yourdomain.com', 'Trusted by all browsers', 'Works with any host'], True)]),
 }
 def server_card(key, name, price, feats, hot, kind):
+    if key in CAT:
+        if CAT[key] != price: print(f'  PRICE CHECK: {key} card says ${price}, price list says ${CAT[key]}')
+        price = CAT[key]
     per = '/year' if kind == 'ssl' else '/month'
     sub = '1-year certificate' if kind == 'ssl' else f'or ${price * 10}/year (2 months free)'
     ribbon = '<span class="ribbon">Popular</span>' if hot else ''
     return (f'<article class="plan srv{" hot" if hot else ""}" data-month="{price}" data-kind="{kind}">{ribbon}<h3>{name}</h3>'
             f'<div class="pr"><span class="amt">${price}</span><span class="per">{per}</span></div><div class="sub srv-sub">{sub}</div>'
-            f'<button class="btn {"go" if hot else "line"}" type="button" data-product="{key}" data-label="{name}" data-kind="{kind}">Choose {name}</button>'
+            f'<button class="btn {"go" if hot else "line"}" type="button" data-product="{key}" data-item="{key}" data-price="{price}" data-label="{name}" data-kind="{kind}">Choose {name}</button>'
             f'<ul class="ticks">' + ''.join(f'<li>{f}</li>' for f in feats) + '</ul></article>')
 SERVER_DETAILS = {
  'vps': ('What a VPS is', 'A virtual private server is your own slice of a powerful machine, with guaranteed CPU, memory and disk that no one else can use. You get full root access and pick the Linux system, so you can install anything you like.',
@@ -442,12 +471,12 @@ def server_detail(k):
 SERVER_GUIDE = [
  ('Website hosting', 'From $0', 'Small business sites, landing pages, WordPress', 'Nothing. We run everything.', '#plans'),
  ('Semi-dedicated', 'From $29/mo', 'Busy sites, many sites, email in one place', 'Nothing. We look after the server.', 'semi'),
- ('VPS', 'From $24/mo', 'Custom apps, stores, developers', 'Your software and updates. We help with setup.', 'vps'),
- ('Dedicated', 'From $119/mo', 'Heavy traffic and big databases', 'Your software and updates. We help with setup.', 'dedicated'),
+ ('VPS', f'From ${min(CAT["vps_4"], CAT["vps_8"], CAT["vps_16"])}/mo', 'Custom apps, stores, developers', 'Your software and updates. We help with setup.', 'vps'),
+ ('Dedicated', f'From ${min(CAT["ded_e3"], CAT["ded_d"], CAT["ded_s6"])}/mo', 'Heavy traffic and big databases', 'Your software and updates. We help with setup.', 'dedicated'),
 ]
 HL = ' class="hl"'
 SERVER_CMP = [
- ('Starting price', ['$0 (paid from $5/mo)', '$29/mo', '$24/mo', '$119/mo']),
+ ('Starting price', [f'$0 (paid from ${HOST["starter"]}/mo)', f'${min(CAT["semi_l"], CAT["semi_xl"])}/mo', f'${min(CAT["vps_4"], CAT["vps_8"], CAT["vps_16"])}/mo', f'${min(CAT["ded_e3"], CAT["ded_d"], CAT["ded_s6"])}/mo']),
  ('Server power', ['Shared, plenty for most small sites', 'A large reserved share', 'Guaranteed CPU and memory', 'A whole physical server']),
  ('Root access', ['No', 'No', 'Yes', 'Yes']),
  ('Control panel', ['Your DataSpark portal or WordPress', 'Yes, with one-click apps', 'No, you work over SSH', 'Optional control panel, or none']),
@@ -504,11 +533,12 @@ HPLANS = [
    'wordpress': ['Up to 10 WordPress sites', 'WordPress installed for you', 'Free SSL on every domain', 'Free site moves', 'Priority support (same day)', '30 min of hands-on help a month']}),
 ]
 def hplan(tier, name, tag, hot, feats):
-    price = {'free': 0, 'starter': 5, 'business': 12, 'pro': 25}[tier]
+    price = HOST[tier]
     lists = ''.join(f'<ul class="ticks" data-show="{t}"{" hidden" if t != "static" else ""}>' + ''.join(f'<li>{f}</li>' for f in fl) + '</ul>' for t, fl in feats.items())
     ribbon = '<span class="ribbon">Most popular</span>' if hot else ''
     label = 'Start free' if tier == 'free' else 'Choose ' + name
-    return (f'<article class="plan{" hot" if hot else ""}" data-tier="{tier}">{ribbon}<h3>{name}</h3><p class="tagline">{tag}</p>'
+    item = f' data-item="host_{tier}" data-price="{price}"' if tier != 'free' else ''
+    return (f'<article class="plan{" hot" if hot else ""}" data-tier="{tier}" data-month="{price}"{item}>{ribbon}<h3>{name}</h3><p class="tagline">{tag}</p>'
             f'<div class="pr"><span class="amt">${price}</span><span class="per">/month</span></div><div class="sub">&nbsp;</div>'
             f'<button class="btn {"go" if hot else "line"}" type="button" data-pick="{tier}">{label}</button>{lists}</article>')
 ROWS = [
@@ -560,11 +590,11 @@ HOST_CSS = '''<style>
 </style>'''
 _rows = ''.join(f'<tr><th scope="row" style="font-weight:500">{r}</th>' + ''.join(f'<td{" class=hl" if i == 2 else ""}>{v}</td>' for i, v in enumerate(vals)) + '</tr>' for r, vals in ROWS)
 P['hosting.html'] = ('Web hosting from $0: static and WordPress hosting with free SSL | DataSpark Domains',
- 'Fast web hosting for small businesses. Free static hosting, or $5, $12 and $25 plans with your own domain, free SSL, WordPress, free site moves and real support. Yearly plans get 2 months free.',
+ 'Fast web hosting for small businesses. Free static hosting, or %%P:host_starter%%, %%P:host_business%% and %%P:host_pro%% plans with your own domain, free SSL, WordPress, free site moves and real support. Yearly plans get 2 months free.',
  HOST_CSS + f'''
 <section class="hhero"><i class="orb o1"></i><i class="orb o2"></i><div class="wrap" style="position:relative">
   <h1>Web hosting that's fast, simple and actually supported.</h1>
-  <p class="lede">Host a static site free, or get your own domain, WordPress and free site moves from $5 a month. Every plan runs on a global network with free SSL, and real people in Texas answer your emails.</p>
+  <p class="lede">Host a static site free, or get your own domain, WordPress and free site moves from %%P:host_starter%% a month. Every plan runs on a global network with free SSL, and real people in Texas answer your emails.</p>
   <div class="hstats"><div><b>$0</b><span>to start, no card</span></div><div><b>300+</b><span>network locations</span></div><div><b>Free</b><span>SSL on every plan</span></div><div><b>14 days</b><span>money-back on paid plans</span></div></div>
 </div></section>
 <section id="plans" style="padding-top:0"><div class="wrap">
@@ -579,7 +609,7 @@ P['hosting.html'] = ('Web hosting from $0: static and WordPress hosting with fre
 <section class="tint"><div class="wrap">
   <div class="head center"><h2>Compare plans</h2><p>The same fast network on every plan. Higher plans add domains, room to grow and hands-on help.</p></div>
   <div class="cwrap"><table class="ctable"><thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Starter</th><th scope="col" class="hl">Business</th><th scope="col">Pro</th></tr></thead>
-  <tbody>{_rows}<tr><th scope="row" style="font-weight:500">Price</th><td>$0</td><td>$5/mo or $50/yr</td><td class="hl">$12/mo or $120/yr</td><td>$25/mo or $250/yr</td></tr></tbody></table></div>
+  <tbody>{_rows}<tr><th scope="row" style="font-weight:500">Price</th><td>$0</td><td>%%P:host_starter%%/mo or %%Y:host_starter%%/yr</td><td class="hl">%%P:host_business%%/mo or %%Y:host_business%%/yr</td><td>%%P:host_pro%%/mo or %%Y:host_pro%%/yr</td></tr></tbody></table></div>
 </div></section>
 
 ''' + SERVERS_HTML + f'''
@@ -635,12 +665,12 @@ f'''<section class="page-head"><div class="wrap"><h1>All services</h1><p class="
 
   <h2 style="font-size:28px;margin:48px 0 18px">Grow your business</h2>
   <div class="grid g3">
-    <div class="card feature"><h3>Online store</h3><div class="price">$699 or $79/mo</div><p>Your own store with secure Stripe checkout.</p><a class="btn sm" href="https://websites.datasparktech.com/online-store.html" style="margin-top:16px">Learn more</a></div>
-    <div class="card feature"><h3>Online booking</h3><div class="price">$15/mo</div><p>Customers book appointments on your website.</p><a class="btn sm" href="https://websites.datasparktech.com/online-booking.html" style="margin-top:16px">Learn more</a></div>
-    <div class="card feature"><h3>Local SEO</h3><div class="price">$149/mo</div><p>Show up when nearby customers search.</p><a class="btn sm" href="https://websites.datasparktech.com/local-seo.html" style="margin-top:16px">Learn more</a></div>
-    <div class="card feature"><h3>Google profile management</h3><div class="price">$49/mo</div><p>Weekly posts, photos and review replies.</p><a class="btn sm" href="https://websites.datasparktech.com/google-business-profile-management.html" style="margin-top:16px">Learn more</a></div>
-    <div class="card feature"><h3>Branding kit</h3><div class="price">$249</div><p>Logo, colors, fonts and print-ready files.</p><a class="btn sm" href="https://websites.datasparktech.com/branding.html" style="margin-top:16px">Learn more</a></div>
-    <div class="card feature"><h3>Website care</h3><div class="price">$29/mo</div><p>Updates, backups and edits for any site.</p><a class="btn sm" href="https://websites.datasparktech.com/website-care.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Online store</h3><div class="price">%%P:store_build%% or %%P:store_monthly%%/mo</div><p>Your own store with secure Stripe checkout.</p><a class="btn sm" href="https://websites.datasparktech.com/online-store.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Online booking</h3><div class="price">%%P:booking%%/mo</div><p>Customers book appointments on your website.</p><a class="btn sm" href="https://websites.datasparktech.com/online-booking.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Local SEO</h3><div class="price">%%P:seo%%/mo</div><p>Show up when nearby customers search.</p><a class="btn sm" href="https://websites.datasparktech.com/local-seo.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Google profile management</h3><div class="price">%%P:gbp_mgmt%%/mo</div><p>Weekly posts, photos and review replies.</p><a class="btn sm" href="https://websites.datasparktech.com/google-business-profile-management.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Branding kit</h3><div class="price">%%P:branding%%</div><p>Logo, colors, fonts and print-ready files.</p><a class="btn sm" href="https://websites.datasparktech.com/branding.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature"><h3>Website care</h3><div class="price">%%P:care_any%%/mo</div><p>Updates, backups and edits for any site.</p><a class="btn sm" href="https://websites.datasparktech.com/website-care.html" style="margin-top:16px">Learn more</a></div>
     <div class="card feature"><h3>Site &amp; email move</h3><div class="price">$99, free with hosting</div><p>We move your site and mailboxes for you.</p><a class="btn sm" href="https://websites.datasparktech.com/website-migration.html" style="margin-top:16px">Learn more</a></div>
     <div class="card feature"><h3>Reseller program</h3><div class="price">20% off</div><p>For agencies and freelancers.</p><a class="btn sm" href="https://websites.datasparktech.com/reseller.html" style="margin-top:16px">Learn more</a></div>
     <div class="card feature"><h3>Custom software &amp; AI</h3><div class="price">Quote</div><p>Apps, portals, chatbots and automation built for your business.</p><a class="btn sm" href="https://datasparktech.com/services.html" style="margin-top:16px">Learn more</a></div>
@@ -652,7 +682,7 @@ f'''<section class="page-head"><div class="wrap"><h1>All services</h1><p class="
     <div class="card">{ico('route')}<h3>DNS hosting</h3><p>Fast, reliable DNS, managed for you.</p></div>
     <div class="card">{ico('arrow')}<h3>URL forwarding</h3><p>Point your domain at any page.</p></div>
     <div class="card">{ico('mail')}<h3>Email forwarding</h3><p>Forward you@domain to your inbox.</p></div>
-    <div class="card">{ico('shield')}<h3>SSL certificate</h3><p>Free and automatic for every DataSpark website and hosting plan. Paid certificates from $39/yr for sites hosted elsewhere.</p></div>
+    <div class="card">{ico('shield')}<h3>SSL certificate</h3><p>Free and automatic for every DataSpark website and hosting plan. Paid certificates from %%P:ssl_std%%/yr for sites hosted elsewhere.</p></div>
     <div class="card">{ico('bell')}<h3>Renewal reminders</h3><p>Never lose your name by accident.</p></div>
     <div class="card">{ico('swap')}<h3>Transfer out</h3><p>Free unlock and transfer code.</p></div>
     <div class="card">{ico('chat')}<h3>Human support</h3><p>Email a real person in Texas.</p></div>
@@ -661,7 +691,7 @@ f'''<section class="page-head"><div class="wrap"><h1>All services</h1><p class="
   <h2 style="font-size:28px;margin:48px 0 18px">Grow your business</h2>
   <div class="grid g3">
     <div class="card feature">{ico('mail')}<h3>Business email</h3><div class="price">from $5<small> /user/mo</small></div><p>Zoho Mail, Google Workspace or Microsoft 365, set up for you.</p><a class="btn sm" href="email.html" style="margin-top:16px">Compare</a></div>
-    <div class="card feature">{ico('layout')}<h3>Website</h3><div class="price">$99<small> build</small></div><p>A simple professional site with a free first-year domain on the Care plan ($39/mo).</p><a class="btn sm" href="websites.html" style="margin-top:16px">Learn more</a></div>
+    <div class="card feature">{ico('layout')}<h3>Website</h3><div class="price">%%P:flash%%<small> build</small></div><p>A simple professional site with a free first-year domain on the Care plan (%%P:care%%/mo).</p><a class="btn sm" href="websites.html" style="margin-top:16px">Learn more</a></div>
     <div class="card feature">{ico('chat')}<h3>AI chat assistant</h3><div class="price">$19<small> /mo</small></div><p>Answers your website visitors 24/7 and sends you their details when they want a quote.</p><a class="btn sm" href="{MAIN}/demos/plumbing/" style="margin-top:16px">Try the demo</a></div>
     <div class="card feature">{ico('pen')}<h3>Simple logo</h3><div class="price">$75</div><p>A clean text logo you can use on your site, cards and social media.</p><a class="btn sm" href="contact.html?topic=logo" style="margin-top:16px">Ask us</a></div>
     <div class="card feature">{ico('pin')}<h3>Google Business Profile</h3><div class="price">$75</div><p>Set up and optimize your listing so you show up on Google Maps.</p><a class="btn sm" href="contact.html?topic=google-profile" style="margin-top:16px">Ask us</a></div>
@@ -731,8 +761,8 @@ f"""<section class="page-head"><div class="wrap split">
   <div class="head center"><h2>What's in the bundle</h2><p>Three things most new businesses buy separately, set up to work together from day one.</p></div>
   <div class="grid g3">
     <div class="card feature">{ico('globe')}<h3>Your domain</h3><div class="price">from {pr('xyz')}<small> first year</small></div><ul><li>Free WHOIS privacy</li><li>Any ending we sell (.com, .net, .co and more)</li><li>Registered in your name</li></ul></div>
-    <div class="card feature">{ico('mail')}<h3>Business email</h3><div class="price">$60<small> /mailbox/year</small></div><ul><li>Zoho Mail at you@yourbusiness.com</li><li>Web, iPhone and Android apps</li><li>We set it up for you, DNS included</li></ul></div>
-    <div class="card feature">{ico('layout')}<h3>Business hosting</h3><div class="price">$120<small> /year</small></div><ul><li>Static or WordPress hosting</li><li>Free SSL that renews itself</li><li>Free move from your old host</li></ul></div>
+    <div class="card feature">{ico('mail')}<h3>Business email</h3><div class="price">%%P:mailbox%%<small> /mailbox/year</small></div><ul><li>Zoho Mail at you@yourbusiness.com</li><li>Web, iPhone and Android apps</li><li>We set it up for you, DNS included</li></ul></div>
+    <div class="card feature">{ico('layout')}<h3>Business hosting</h3><div class="price">%%Y:host_business%%<small> /year</small></div><ul><li>Static or WordPress hosting</li><li>Free SSL that renews itself</li><li>Free move from your old host</li></ul></div>
   </div>
   <p class="small muted" style="text-align:center;margin-top:16px">15% comes off the first payment only. After the first year, hosting and email renew yearly at the prices above and the domain renews at its normal renewal price. Cancel hosting or email any time from your portal.</p>
 </div></section>
@@ -764,8 +794,8 @@ f"""<section class="page-head"><div class="wrap split">
   <div class="head"><h2>Questions</h2></div>
   {faq([('What happens after I pay?', 'Your domain is registered right away and your hosting is switched on. Our team emails you within one business day to set up your mailboxes and connect everything.'),
         ('Can I bring a domain I already own?', 'This bundle is for a new domain. If you already own one, buy hosting and email separately, or transfer your domain to us first.'),
-        ('What does it cost after the first year?', 'Hosting $120/year, email $60 per mailbox per year, and the domain at its normal renewal price. No discount on renewals.'),
-        ('Can I add more mailboxes later?', 'Yes. Ask in your portal and we add them at $60 per mailbox per year.'),
+        ('What does it cost after the first year?', 'Hosting %%Y:host_business%%/year, email %%P:mailbox%% per mailbox per year, and the domain at its normal renewal price. No discount on renewals.'),
+        ('Can I add more mailboxes later?', 'Yes. Ask in your portal and we add them at %%P:mailbox%% per mailbox per year.'),
         ('Can I cancel?', 'Cancel hosting or email any time from Billing in your portal; they stay active until the end of the year you paid for. Domain registrations are non-refundable.')])}
 </div></section>
 """)
@@ -789,9 +819,9 @@ GROUPS = [
   ('Is the free domain with a website really free?', 'Yes for the first year, as long as you stay on the website plan for 12 months. If the plan is cancelled before then, the domain is billed at $30.'),
  ]),
  ('Hosting', [
-  ('Do you offer VPS or dedicated servers?', 'Yes. VPS from $24/month, semi-dedicated from $29/month and dedicated servers from $119/month, plus paid SSL certificates from $39/year. See the hosting page.'),
+  ('Do you offer VPS or dedicated servers?', 'Yes. VPS from %%P:vps_4,vps_8,vps_16%%/month, semi-dedicated from %%P:semi_l,semi_xl%%/month and dedicated servers from %%P:ded_e3,ded_d,ded_s6%%/month, plus paid SSL certificates from %%P:ssl_std,ssl_wild%%/year. See the hosting page.'),
   ('What can I host on the static plans?', 'Any site made of HTML, CSS, JavaScript and images, including exports from site builders and frameworks like Astro, Hugo, Next.js static export or Webflow. Upload a ZIP in your portal and it goes live in seconds.'),
-  ('Do you host WordPress?', 'Yes. WordPress plans start at $5/month. Our team installs and sets up WordPress for you, usually within one business day, and can move your existing WordPress site for free.'),
+  ('Do you host WordPress?', 'Yes. WordPress plans start at %%P:host_starter%%/month. Our team installs and sets up WordPress for you, usually within one business day, and can move your existing WordPress site for free.'),
   ('Is the free plan really free?', 'Yes. One static site on a free address, with SSL and our global network, no card needed. Connect your own domain from the Starter plan.'),
   ('Can you move my site from another host?', 'Yes, free on any paid plan. Tick "Move my existing site" at checkout or ask in your portal.'),
   ('How do I cancel or change plans?', 'From Billing in your portal. Upgrades take effect right away with a prorated charge. Cancelling keeps your plan until the end of the period you paid for.'),
@@ -1089,7 +1119,7 @@ P['404.html'] = ('Page not found | DataSpark Domains', 'This page does not exist
 CHECKOUT_PAGES = {'index.html', 'domains.html', 'transfer.html', 'domain-name-generator.html'}  # bundle.html runs its own return flow
 for name, (title, desc, body, *_) in P.items():
     with open(os.path.join(ROOT, name), 'w') as f:
-        f.write(layout(name, title, desc, body, checkout=name in CHECKOUT_PAGES))
+        f.write(fill_prices(layout(name, title, desc, body, checkout=name in CHECKOUT_PAGES)))
 
 pages = [p for p in P if p != '404.html']
 with open(os.path.join(ROOT, 'sitemap.xml'), 'w') as f:

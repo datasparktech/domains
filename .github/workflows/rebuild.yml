@@ -1,0 +1,48 @@
+# Rebuilds the domain store pages from the price list (Admin > Prices) and commits any change.
+# Runs every 3 hours, on "Rebuild websites now" in Admin > Prices, and from the nightly price check.
+name: Rebuild site
+
+on:
+  schedule:
+    - cron: "47 */3 * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [rebuild]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: domains
+      # the templates page reads the website templates from the websites repo
+      - uses: actions/checkout@v4
+        with:
+          repository: datasparktech/websites
+          path: websites
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build pages
+        run: python3 domains/_src/build.py
+      - name: Commit if prices or pages changed
+        working-directory: domains
+        run: |
+          # every build stamps a new cache-busting version; only commit when something besides that changed
+          if git diff -I 'v=[0-9]{12}' --exit-code >/dev/null && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            git checkout -- . && echo "No changes"
+          else
+            git config user.name "dataspark-bot"
+            git config user.email "connect@datasparktech.com"
+            git add -A
+            git commit -m "Rebuild pages (price list sync)"
+            git push
+          fi
