@@ -105,7 +105,7 @@ def layout(page, title, desc, body, checkout=False):
 <footer><div class="wrap">
   <div class="foot">
     <div><a class="brand dark" href="./">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="domain-name-generator.html">Name generator</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li></ul></div>
+    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="domain-name-generator.html">Name generator</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li><li><a href="bundle.html">Domain + email + hosting bundle</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="help.html">Help center</a></li><li><a href="https://websites.datasparktech.com/status.html">Service status</a></li><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
     <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="registration-agreement.html">Registration agreement</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="abuse.html">Report abuse</a></li><li><a href="http://www.icann.org/en/registrars/registrant-rights-responsibilities-en.htm" rel="noopener">Registrant rights (ICANN)</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
   </div>
@@ -215,6 +215,7 @@ f'''<section class="hero"><div class="wrap hero-grid">
   </div>
 </div></section>
 
+{band('Domain, email and hosting together', f'Save 15% on your first year when you buy all three. A .com bundle starts at ${round((120+60+PRICES["com"][0])*0.85,2):.2f}.', 'Build my bundle', 'bundle.html', 'go')}
 {band('Ready to claim your name?', 'Search takes two seconds. The good names go fast.', 'Find my domain', 'domains.html#search', 'sun')}
 ''', True)
 
@@ -312,6 +313,7 @@ f'''<section class="page-head"><div class="wrap split">
    ('What about free email forwarding?', 'Every domain we register includes free email forwarding: you@yourdomain.com can forward to your existing inbox. It\'s a good start, but you can\'t send from your domain the same way, so most businesses upgrade to a real mailbox.'),
   ])}
 </div></section>
+{band('Need a domain and hosting too?', 'Get all three in one checkout and save 15% on your first year.', 'See the bundle', 'bundle.html', 'go')}
 {band('Look professional in every inbox.', 'Tell us how many people need email and we\'ll have you set up within one business day.', 'Get started', 'contact.html?topic=email', 'sun')}
 ''')
 
@@ -613,6 +615,7 @@ P['hosting.html'] = ('Web hosting from $0: static and WordPress hosting with fre
    ('What if I want a refund?', 'New paid plans can be refunded in full within 14 days of the first payment. Just email us. After that you can cancel any time and keep your plan until the end of the period you paid for.'),
   ])}
 </div></section>
+{band('Starting from scratch?', 'Domain + business email + hosting in one checkout, 15% off year one.', 'See the bundle', 'bundle.html', 'go')}
 {band('Need a domain first?', f'.com is {pr("com")}/yr with free privacy, and connect to your hosting for free.', 'Find a domain', 'domains.html', 'sun')}
 <dialog id="hd" aria-label="Choose a hosting plan"><div class="dlg"><button class="x" type="button" aria-label="Close">×</button><div id="hdBody"></div></div></dialog>
 ''')
@@ -711,6 +714,61 @@ f'''<section class="page-head"><div class="wrap split">
   </form>
 </div></section>
 ''')
+
+# ---------------- BUNDLE: domain + email + hosting ----------------
+_bl = 120 + 60 + PRICES['com'][0]
+_bt = round(_bl * 0.85, 2)
+P['bundle.html'] = (f'Domain, business email and hosting bundle: 15% off your first year | DataSpark Domains',
+ f'Get your domain, a Zoho Mail mailbox and Business hosting in one checkout and save 15% on year one. A .com bundle is ${_bt:.2f} for the first year, then normal renewal prices.',
+f"""<section class="page-head"><div class="wrap split">
+  <div><h1>Everything your business needs online, in one checkout</h1><p class="lede">Your domain, professional email at that domain, and fast hosting with free SSL. Buy them together and save 15% on your first year.</p>
+  <p style="margin:18px 0 22px"><span style="font:800 34px var(--display)">${_bt:.2f}</span> <span class="muted">first year with a .com <s>${_bl:.2f}</s></span></p>
+  <a class="btn go" href="#start">Build my bundle</a></div>
+  {img(39910848, 'Small business owner working on a laptop at her shop counter', 1000, 800, eager=True)}
+</div></section>
+
+<section><div class="wrap">
+  <div class="head center"><h2>What's in the bundle</h2><p>Three things most new businesses buy separately, set up to work together from day one.</p></div>
+  <div class="grid g3">
+    <div class="card feature">{ico('globe')}<h3>Your domain</h3><div class="price">from {pr('xyz')}<small> first year</small></div><ul><li>Free WHOIS privacy</li><li>Any ending we sell (.com, .net, .co and more)</li><li>Registered in your name</li></ul></div>
+    <div class="card feature">{ico('mail')}<h3>Business email</h3><div class="price">$60<small> /mailbox/year</small></div><ul><li>Zoho Mail at you@yourbusiness.com</li><li>Web, iPhone and Android apps</li><li>We set it up for you, DNS included</li></ul></div>
+    <div class="card feature">{ico('layout')}<h3>Business hosting</h3><div class="price">$120<small> /year</small></div><ul><li>Static or WordPress hosting</li><li>Free SSL that renews itself</li><li>Free move from your old host</li></ul></div>
+  </div>
+  <p class="small muted" style="text-align:center;margin-top:16px">15% comes off the first payment only. After the first year, hosting and email renew yearly at the prices above and the domain renews at its normal renewal price. Cancel hosting or email any time from your portal.</p>
+</div></section>
+
+<section class="tint" id="start"><div class="wrap narrow">
+  <div class="head center"><h2>Build your bundle</h2><p>Check your domain, pick your options and pay securely by card, Apple Pay or Google Pay.</p></div>
+  <div id="b-paid" hidden></div>
+  <form class="card" id="bform" novalidate>
+    <label for="b-domain">Your domain</label>
+    <div class="row" style="display:flex;gap:10px"><input id="b-domain" type="text" placeholder="yourbusiness.com" required autocapitalize="off" spellcheck="false" style="flex:1"><button class="btn" type="button" id="b-check">Check</button></div>
+    <p class="small" id="b-avail" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div><label for="b-type">Hosting</label><select id="b-type"><option value="static">Website hosting (HTML, site builders)</option><option value="wordpress">WordPress hosting</option></select></div>
+      <div><label for="b-boxes">Mailboxes</label><select id="b-boxes">{''.join(f'<option value="{n}">{n} mailbox{"es" if n > 1 else ""}</option>' for n in range(1, 11))}</select></div>
+    </div>
+    <label for="b-names">Email addresses you want (optional)</label><input id="b-names" type="text" placeholder="info, maria, orders">
+    <div id="b-quote" hidden style="margin-top:18px"></div>
+    <label for="b-name">Your name</label><input id="b-name" type="text" required autocomplete="name">
+    <label for="b-biz">Business name (optional)</label><input id="b-biz" type="text" autocomplete="organization">
+    <label for="b-email">Email for your account</label><input id="b-email" type="email" required autocomplete="email">
+    <label for="b-phone">Phone (optional)</label><input id="b-phone" type="tel" autocomplete="tel">
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px"><input type="checkbox" id="b-agree" required style="margin-top:3px"><span>I agree to the <a href="terms.html" target="_blank">Terms</a>, the <a href="registration-agreement.html" target="_blank">Registration Agreement</a> and the <a href="refund-policy.html" target="_blank">Refund policy</a>. Hosting and email renew yearly until I cancel. Domain registrations are non-refundable.</span></label>
+    <button class="btn go" type="submit" style="margin-top:16px">Continue to payment</button>
+    <p class="small err" id="b-msg" role="status" aria-live="polite"></p>
+  </form>
+</div></section>
+
+<section><div class="wrap narrow">
+  <div class="head"><h2>Questions</h2></div>
+  {faq([('What happens after I pay?', 'Your domain is registered right away and your hosting is switched on. Our team emails you within one business day to set up your mailboxes and connect everything.'),
+        ('Can I bring a domain I already own?', 'This bundle is for a new domain. If you already own one, buy hosting and email separately, or transfer your domain to us first.'),
+        ('What does it cost after the first year?', 'Hosting $120/year, email $60 per mailbox per year, and the domain at its normal renewal price. No discount on renewals.'),
+        ('Can I add more mailboxes later?', 'Yes. Ask in your portal and we add them at $60 per mailbox per year.'),
+        ('Can I cancel?', 'Cancel hosting or email any time from Billing in your portal; they stay active until the end of the year you paid for. Domain registrations are non-refundable.')])}
+</div></section>
+""")
 
 # ---------------- FAQ ----------------
 GROUPS = [
@@ -1028,7 +1086,7 @@ f"""<section class="page-head"><div class="wrap narrow"><h1>Domain name generato
 P['404.html'] = ('Page not found | DataSpark Domains', 'This page does not exist.',
  f'<section class="page-head" style="padding:100px 0"><div class="wrap narrow"><h1>That page wandered off.</h1><p class="lede">But your perfect domain might still be available.</p><div style="margin-top:24px">{search_box()}</div></div></section>')
 
-CHECKOUT_PAGES = {'index.html', 'domains.html', 'transfer.html', 'domain-name-generator.html'}
+CHECKOUT_PAGES = {'index.html', 'domains.html', 'transfer.html', 'domain-name-generator.html'}  # bundle.html runs its own return flow
 for name, (title, desc, body, *_) in P.items():
     with open(os.path.join(ROOT, name), 'w') as f:
         f.write(layout(name, title, desc, body, checkout=name in CHECKOUT_PAGES))

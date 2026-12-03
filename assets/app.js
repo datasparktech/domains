@@ -347,6 +347,68 @@
       }).catch(function (e) { hb.innerHTML = '<div class="done"><h2>Almost there</h2><p>' + esc(e.message) + '</p></div>'; });
     }
   }
+  // ---------- bundle: domain + email + hosting (bundle.html) ----------
+  var bf = $('#bform');
+  if (bf) {
+    var bq = null, bTimer = null;
+    var bDomain = function () { return $('#b-domain').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, ''); };
+    var bAvail = $('#b-avail'), bQuote = $('#b-quote');
+    function quote() {
+      var d = bDomain(); bq = null; bQuote.hidden = true;
+      if (d.indexOf('.') < 1) { bAvail.textContent = 'Type the full name, like yourbusiness.com'; bAvail.className = 'small'; return; }
+      bAvail.textContent = 'Checking ' + d + '...'; bAvail.className = 'small muted';
+      post(API, { action: 'bundle_quote', domain: d, mailboxes: Number($('#b-boxes').value), hosting_type: $('#b-type').value }).then(function (j) {
+        if (bDomain() !== j.domain) return;
+        if (!j.available) { bAvail.innerHTML = '<b>' + esc(j.domain) + '</b> is taken. Try another ending, or use our <a href="domain-name-generator.html">name generator</a>.'; bAvail.className = 'small err'; return; }
+        bq = j.quote; bAvail.innerHTML = '<b>' + esc(j.domain) + '</b> is available.'; bAvail.className = 'small ok';
+        bQuote.innerHTML = '<table class="table"><tr><th>First year</th><th class="num" style="text-align:right">Price</th></tr>' +
+          bq.items.map(function (it) { return '<tr><td>' + esc(it.label) + '</td><td class="num" style="text-align:right">' + money(it.amount) + '</td></tr>'; }).join('') +
+          '<tr><td>Bundle discount (' + bq.off + '% off year one)</td><td class="num" style="text-align:right;color:var(--go)">-' + money(bq.save) + '</td></tr>' +
+          '<tr><td><b>You pay today</b></td><td class="num" style="text-align:right;font-size:18px">' + money(bq.total) + '</td></tr></table>' +
+          '<p class="small muted" style="margin:8px 0 0">Then ' + money(bq.renews) + '/year from next year (hosting, email and domain renewal). Cancel hosting or email any time.</p>';
+        bQuote.hidden = false;
+      }).catch(function (e) { bAvail.textContent = e.message; bAvail.className = 'small err'; });
+    }
+    var reQuote = function () { clearTimeout(bTimer); bTimer = setTimeout(quote, 500); };
+    $('#b-check').addEventListener('click', quote);
+    $('#b-domain').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); quote(); } });
+    $('#b-domain').addEventListener('change', reQuote);
+    $('#b-boxes').addEventListener('change', function () { if (bDomain().indexOf('.') > 0) reQuote(); });
+    $('#b-type').addEventListener('change', function () { if (bDomain().indexOf('.') > 0) reQuote(); });
+    if (qp.get('q')) { $('#b-domain').value = qp.get('q'); quote(); }
+    if (qp.get('cancelled')) { $('#b-msg').textContent = 'Checkout cancelled. No payment was taken.'; }
+    bf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = $('#b-msg'), btn = $('button[type=submit]', bf); msg.textContent = '';
+      if (!bq) { msg.textContent = 'Check that your domain is available first.'; quote(); return; }
+      if (!$('#b-agree').checked) { msg.textContent = 'Please tick the box to agree to the terms.'; return; }
+      btn.disabled = true; btn.textContent = 'Opening secure checkout...';
+      post(API, { action: 'bundle_order', domain: bDomain(), mailboxes: Number($('#b-boxes').value), hosting_type: $('#b-type').value, mailbox_names: $('#b-names').value,
+        name: $('#b-name').value, business: $('#b-biz').value, email: $('#b-email').value, phone: $('#b-phone').value, agree: true })
+        .then(function (j) { location.href = j.url; })
+        .catch(function (err) { msg.textContent = err.message; btn.disabled = false; btn.textContent = 'Continue to payment'; });
+    });
+    // back from Stripe: switch on hosting, register the domain, show progress
+    if (qp.get('paid')) {
+      var bsid = qp.get('paid'), box = $('#b-paid'), tries2 = 0;
+      history.replaceState(null, '', location.pathname);
+      bf.hidden = true; box.hidden = false; box.className = 'card';
+      box.innerHTML = '<div class="done"><h2>Setting up your bundle…</h2><div class="skel" style="margin-top:20px"></div><p class="small muted">Payment received. Registering your domain and switching on your hosting. Please keep this page open.</p></div>';
+      post(PAY, { action: 'session_status', session_id: bsid }).catch(function () {}).then(function () {
+        (function poll() {
+          post(API, { action: 'confirm_session', session_id: bsid }).then(function (j) {
+            if ((j.status === 'processing' || j.status === 'unpaid') && ++tries2 < 15) { setTimeout(poll, 2500); return; }
+            var okD = j.status === 'registered';
+            box.innerHTML = '<div class="done"><h2>' + (okD ? 'You\'re all set.' : 'Payment received') + '</h2><ul class="ticks">' +
+              '<li>' + (okD ? '<b>' + esc(j.domain) + '</b> is registered to you' + (j.expires_on ? ' until ' + esc(fmtDate(j.expires_on)) : '') : esc(j.error || 'Your domain is still registering. We\'ll email you as soon as it\'s done.')) + '</li>' +
+              '<li>Your hosting is active. Sign in to your <a href="https://websites.datasparktech.com/portal/#hosting">portal</a> with your email to upload your site or have us build one.</li>' +
+              '<li>Our team will email you within one business day to set up your mailboxes.</li></ul>' +
+              '<p class="small muted">Your receipt is on its way. Questions? Email <a href="mailto:domains@datasparktech.com">domains@datasparktech.com</a>.</p></div>';
+          }).catch(function (e) { box.innerHTML = '<div class="done"><h2>Payment received</h2><p>' + esc(e.message) + '</p><p>Your payment is safe and our team has been notified. We\'ll email you shortly.</p></div>'; });
+        })();
+      });
+    }
+  }
 })();
 
 // Support ticket form (contact page) -> intake "ticket"

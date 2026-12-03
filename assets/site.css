@@ -226,3 +226,4 @@ input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;bo
 .cart-done li span{color:var(--mute);text-align:right}
 @media(max-width:560px){.cart-row{grid-template-columns:1fr auto auto}.cart-row .amt{display:none}.cart-fab{left:16px;right:16px;justify-content:center}}
 [hidden]{display:none!important}
+.ok{color:#11734b;font-weight:500}
