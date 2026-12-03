@@ -708,7 +708,7 @@ f'''<section class="page-head"><div class="wrap split">
     <label for="t-name">Your name</label><input id="t-name" name="name" type="text" required autocomplete="name">
     <label for="t-email">Email</label><input id="t-email" name="email" type="email" required autocomplete="email">
     <label for="t-phone">Phone (optional)</label><input id="t-phone" name="phone" type="tel" autocomplete="tel">
-    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px"><input type="checkbox" id="t-agree" required style="margin-top:3px"><span>I own this domain or am authorized to transfer it, and I agree to the <a href="terms.html" target="_blank">Terms</a> and the <a href="registration-agreement.html" target="_blank">Registration Agreement</a>. Transfer fees are non-refundable once the transfer starts.</span></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px"><input type="checkbox" id="t-agree" required style="margin-top:3px"><span>I own this domain or am authorized to transfer it, and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and the <a href="registration-agreement.html" target="_blank" rel="noopener">Registration Agreement</a>. Transfer fees are non-refundable once the transfer starts.</span></label>
     <button class="btn go" type="submit" style="margin-top:16px">Continue to payment</button>
     <p class="small err" id="t-msg" role="status" aria-live="polite"></p>
   </form>
@@ -754,7 +754,7 @@ f"""<section class="page-head"><div class="wrap split">
     <label for="b-biz">Business name (optional)</label><input id="b-biz" type="text" autocomplete="organization">
     <label for="b-email">Email for your account</label><input id="b-email" type="email" required autocomplete="email">
     <label for="b-phone">Phone (optional)</label><input id="b-phone" type="tel" autocomplete="tel">
-    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px"><input type="checkbox" id="b-agree" required style="margin-top:3px"><span>I agree to the <a href="terms.html" target="_blank">Terms</a>, the <a href="registration-agreement.html" target="_blank">Registration Agreement</a> and the <a href="refund-policy.html" target="_blank">Refund policy</a>. Hosting and email renew yearly until I cancel. Domain registrations are non-refundable.</span></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px"><input type="checkbox" id="b-agree" required style="margin-top:3px"><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a>, the <a href="registration-agreement.html" target="_blank" rel="noopener">Registration Agreement</a> and the <a href="refund-policy.html" target="_blank" rel="noopener">Refund policy</a>. Hosting and email renew yearly until I cancel. Domain registrations are non-refundable.</span></label>
     <button class="btn go" type="submit" style="margin-top:16px">Continue to payment</button>
     <p class="small err" id="b-msg" role="status" aria-live="polite"></p>
   </form>
