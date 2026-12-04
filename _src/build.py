@@ -131,7 +131,7 @@ def layout(page, title, desc, body, checkout=False):
 <footer><div class="wrap">
   <div class="foot">
     <div><a class="brand dark" href="./">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="domain-name-generator.html">Name generator</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Free templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li><li><a href="bundle.html">Domain + email + hosting bundle</a></li></ul></div>
+    <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="domain-name-generator.html">Name generator</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li><li><a href="bundle.html">Domain + email + hosting bundle</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="help.html">Help center</a></li><li><a href="https://websites.datasparktech.com/status.html">Service status</a></li><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
     <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="registration-agreement.html">Registration agreement</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="abuse.html">Report abuse</a></li><li><a href="http://www.icann.org/en/registrars/registrant-rights-responsibilities-en.htm" rel="noopener">Registrant rights (ICANN)</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
   </div>
@@ -348,7 +348,7 @@ P['websites.html'] = ('$99 website with a free first-year domain for new busines
  'A simple professional website for $99, built by our team, with your first-year domain free when you stay on the Care plan for 12 months. Free preview before launch.',
 f'''<section class="page-head"><div class="wrap split">
   <div><h1>A real website for $99</h1><p class="lede">Built for new and small businesses. We design it, write it with you and launch it on your domain. Your first-year domain is on us when you stay on the Care plan for the year.</p>
-  <a class="btn go" href="{MAIN}/flash-sale.html">Claim the $99 offer</a> <a class="btn line" href="templates.html" style="margin-left:8px">Browse free templates</a></div>
+  <a class="btn go" href="{MAIN}/flash-sale.html">Claim the $99 offer</a> <a class="btn line" href="templates.html" style="margin-left:8px">Browse templates</a></div>
   {img(3906984, 'Smiling cafe owner standing in her stylish coffee shop', 1000, 800, eager=True)}
 </div></section>
 
@@ -411,12 +411,44 @@ TPL_STYLE = """<style>
 .tctas{display:flex;gap:10px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.tframe{transition:none;transform:none}}
 </style>"""
-P['templates.html'] = ('Free website templates for small businesses | DataSpark Domains',
- f'{len(_T)} free, professionally designed website templates with scroll animations and 3D effects. We set it up free on your domain; hosting is $19/month.',
- TPL_STYLE + f"""<section class="page-head"><div class="wrap narrow center">
-  <h1>Free website templates</h1><p class="lede">{len(_T)} professional designs for local businesses, with scroll animations, 3D effects and fast mobile pages. Pick one and we set it up free on your domain with your name, photos and services. Hosting is $19/month, and your first-year domain is free.</p>
+# Premium templates: built by websites/_client-template/premium/gen.py; bought on the websites templates page (Stripe).
+_PC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'websites', 'templates', 'premium', 'catalog.json')
+_PT = _json.load(open(_PC)) if os.path.exists(_PC) else []
+def _pc(t):
+    c1, c2, c3 = (t.get('colors') or ['#333', '#888', '#111'])[:3]
+    return f"""<article class="tcard pcard" style="--p:{c1};--a:{c2};--k:{c3}">
+ <a class="pshot" href="{MAIN}/templates/premium/{t['slug']}/" target="_blank" rel="noopener" aria-label="Open the {t['label']} live preview"><img src="{t.get('hero','')}" alt="" loading="lazy"><span class="pfx">{t.get('fx','')}</span></a>
+ <div class="tbody"><div class="ptop"><small>{t['industry']}</small><span class="ptag">Premium</span></div><h3>{t['label']} <span class="pname">{t['name']}</span></h3><p>{t['blurb']}</p>
+ <div class="tctas"><a class="btn line sm" href="{MAIN}/templates/premium/{t['slug']}/" target="_blank" rel="noopener">Live preview</a><a class="btn go sm" href="{MAIN}/templates.html#buy-{t['slug']}">Get this template</a></div></div></article>"""
+PREM_STYLE = """<style>
+.pshot{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(150deg,var(--p),var(--k))}
+.pshot img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}.pcard:hover .pshot img{transform:scale(1.06)}
+.pshot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55))}
+.pfx{position:absolute;z-index:1;left:14px;bottom:12px;font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--a);color:#fff}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ptag{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,#f5c451,#f08a4b);color:#1b1206}
+.pname{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-top:2px}
+.pprice{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0 0}.pprice span{padding:9px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:14px}
+.tfilter{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 28px}.tfilter button{font:600 14px/1 inherit;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.tfilter button[aria-pressed=true]{background:var(--ink,#111);color:#fff;border-color:transparent}
+.pcard[hidden]{display:none}
+</style>"""
+_pinds = sorted({t['industry'] for t in _PT})
+PREM_SECTION = (f"""<section id="premium"><div class="wrap">
+<div class="center" style="margin-bottom:26px;text-align:center"><h2>Premium templates</h2><p class="lede" style="max-width:680px;margin:10px auto 0">{len(_PT)} multi-page designs, each made for one kind of business, with 3D effects, scroll animations and a built-in quote or booking form. Open any live preview and click around.</p>
+<div class="pprice"><span><b>%%P:premium_template%%</b> one-time</span><span><b>Free</b> with yearly hosting (%%P:template_year%%/year)</span></div></div>
+<div class="tfilter" role="group" aria-label="Filter premium templates by industry"><button type="button" data-f="all" aria-pressed="true">All</button>{''.join(f'<button type="button" data-f="{i}" aria-pressed="false">{i}</button>' for i in _pinds)}</div>
+<div class="tgrid">{''.join(_pc(t).replace('class="tcard pcard"', f'class="tcard pcard" data-ind="{t["industry"]}"') for t in _PT)}</div>
+<p class="center" style="color:var(--mute);font-size:14px;margin-top:22px">Previews use sample businesses, sample prices and sample reviews, replaced with your real details at setup. Checkout is on our websites store.</p></div></section>
+<script>(function(){{var bs=document.querySelectorAll('.tfilter button'),cs=document.querySelectorAll('.pcard');bs.forEach(function(b){{b.addEventListener('click',function(){{bs.forEach(function(x){{x.setAttribute('aria-pressed',x===b?'true':'false')}});var v=b.dataset.f;cs.forEach(function(c){{c.hidden=!(v==='all'||c.dataset.ind===v)}})}})}})}})();</script>""") if _PT else ''
+P['templates.html'] = ('Website templates for small businesses: premium and free | DataSpark Domains',
+ f'{len(_PT)} premium and {len(_T)} free website templates with 3D effects and scroll animations. Premium is $49, free with yearly hosting; free templates are set up free with $19/month hosting.',
+ TPL_STYLE + PREM_STYLE + f"""<section class="page-head"><div class="wrap narrow center">
+  <h1>Website templates</h1><p class="lede">{len(_PT)} premium designs made for specific businesses, plus {len(_T)} free ones. Pick one and we set it up on your domain with your name, photos and services.</p>
+  <p style="margin-top:18px"><a class="btn go" href="#premium">See premium templates</a> <a class="btn line" href="#free" style="margin-left:8px">See free templates</a></p>
 </div></section>
-<section><div class="wrap"><div class="tgrid">{''.join(_tc(k, d) for k, d in _T)}</div>
+""" + PREM_SECTION + f"""
+<section id="free"><div class="wrap"><div class="center" style="margin-bottom:26px;text-align:center"><h2>Free templates</h2><p class="lede" style="max-width:640px;margin:10px auto 0">The template is free. We set it up on your domain, hosting is %%P:template%%/month, and your first-year domain is free.</p></div>
+<div class="tgrid">{''.join(_tc(k, d) for k, d in _T)}</div>
 <p class="center" style="color:var(--mute);font-size:14px;margin-top:22px">Previews use sample businesses and Pexels photos, replaced with yours at setup. 12-month minimum on the template plan. Domains are non-refundable; if you cancel within 12 months, the free domain is billed at $30.</p></div></section>
 """ + band('Want something fully custom instead?', 'Our team builds a site around your brand for $99 with the Care plan.', 'See the $99 offer', 'websites.html', 'sun'))
 

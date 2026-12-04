@@ -136,6 +136,11 @@
    "every": null
   },
   {
+   "id": "premium_template",
+   "price": "49.00",
+   "every": null
+  },
+  {
    "id": "pro",
    "price": 59,
    "every": "month"
@@ -214,6 +219,11 @@
    "id": "template",
    "price": 19,
    "every": "month"
+  },
+  {
+   "id": "template_year",
+   "price": "228.00",
+   "every": "year"
   },
   {
    "id": "vps_16",
