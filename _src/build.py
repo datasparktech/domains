@@ -148,7 +148,7 @@ def layout(page, title, desc, body, checkout=False):
     <div><a class="brand dark" href="./">{LOGO}<span class="wm"><span class="w">Data<b>Spark</b></span><span class="s">DOMAINS</span></span></a><p style="margin-top:14px;max-width:34ch">Domains, business email and websites for small businesses. A service of DataSpark Tech LLC, Texas.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
     <div><h4>Products</h4><ul><li><a href="domains.html">Domain names</a></li><li><a href="domain-name-generator.html">Name generator</a></li><li><a href="hosting.html">Web hosting</a></li><li><a href="https://websites.datasparktech.com/portal/#domains">Manage my account</a></li><li><a href="email.html">Business email</a></li><li><a href="websites.html">Websites</a></li><li><a href="templates.html">Templates</a></li><li><a href="services.html">All services</a></li><li><a href="transfer.html">Transfer a domain</a></li><li><a href="bundle.html">Domain + email + hosting bundle</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="help.html">Help center</a></li><li><a href="https://websites.datasparktech.com/status.html">Service status</a></li><li><a href="faq.html">Questions &amp; answers</a></li><li><a href="contact.html">Contact us</a></li><li><a href="{MAIN}/">DataSpark websites</a></li></ul></div>
-    <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="registration-agreement.html">Registration agreement</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="abuse.html">Report abuse</a></li><li><a href="http://www.icann.org/en/registrars/registrant-rights-responsibilities-en.htm" rel="noopener">Registrant rights (ICANN)</a></li><li><a href="{MAIN}/terms.html">Website terms</a></li></ul></div>
+    <div><h4>Policies</h4><ul><li><a href="terms.html">Domain terms</a></li><li><a href="refund-policy.html">Refund policy</a></li><li><a href="registration-agreement.html">Registration agreement</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="abuse.html">Report abuse</a></li><li><a href="http://www.icann.org/en/registrars/registrant-rights-responsibilities-en.htm" rel="noopener">Registrant rights (ICANN)</a></li><li><a href="https://websites.datasparktech.com/terms.html">Website terms</a></li><li><a href="https://websites.datasparktech.com/legal.html">All legal policies</a></li></ul></div>
   </div>
   <div class="foot-bot"><span>© <span id="yr">2026</span> DataSpark Tech LLC. Domains registered by Global Domain Group LLC (Dynadot), an ICANN-accredited registrar. DataSpark is a reseller.</span><span>Prices in USD.</span></div>
 </div></footer>
@@ -1176,6 +1176,7 @@ SEO_TITLES = {
  'websites.html': '$99 Small Business Website + Free First-Year Domain',
 }
 CHECKOUT_PAGES = {'index.html', 'domains.html', 'transfer.html', 'domain-name-generator.html'}  # bundle.html runs its own return flow
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'legal_domains.py')).read())
 for name, (title, desc, body, *_) in P.items():
     with open(os.path.join(ROOT, name), 'w') as f:
         f.write(fill_prices(layout(name, title, desc, body, checkout=name in CHECKOUT_PAGES)))
