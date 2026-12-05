@@ -98,7 +98,22 @@ def price_rows():
             out.append(f'<tr data-item="tld:{t}" data-price="{f:.2f}" data-renew="{r:.2f}"><td><b>.{t}</b></td><td>{note or ""}</td><td class="num">${f:.2f}</td><td class="num">${r:.2f}</td></tr>')
     return ''.join(out)
 
+def tidy_title(t, suffix=' | DataSpark Domains', limit=62):
+    import html as _h
+    vis = _h.unescape(t)
+    if len(vis) > limit and t.endswith(suffix):
+        t = t[:-len(suffix)]
+    return t
+
+def tidy_desc(d, limit=160):
+    if len(d) <= limit: return d
+    cut = d[:limit]
+    i = cut.rfind('. ')
+    if i > 90: return cut[:i+1]
+    return cut[:cut.rfind(' ')].rstrip(',;:') + '.'
+
 def layout(page, title, desc, body, checkout=False):
+    title = tidy_title(SEO_TITLES.get(page, title)); desc = tidy_desc(desc)
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == page else ""}>{t}</a>' for h, t in NAV)
     canon = SITE + '/' + ('' if page == 'index.html' else page)
     ld = json.dumps({"@context": "https://schema.org", "@type": "Organization", "name": "DataSpark Domains", "parentOrganization": {"@type": "Organization", "name": "DataSpark Tech LLC", "url": MAIN}, "url": SITE, "email": EMAIL, "areaServed": "US"})
@@ -1148,6 +1163,18 @@ f"""<section class="page-head"><div class="wrap narrow"><h1>Domain name generato
 P['404.html'] = ('Page not found | DataSpark Domains', 'This page does not exist.',
  f'<section class="page-head" style="padding:100px 0"><div class="wrap narrow"><h1>That page wandered off.</h1><p class="lede">But your perfect domain might still be available.</p><div style="margin-top:24px">{search_box()}</div></div></section>')
 
+SEO_TITLES = {
+ 'index.html': 'Cheap .com Domains, Business Email & Web Hosting | DataSpark',
+ 'domains.html': f'Domain Name Search & Registration from {pr("xyz")} | DataSpark',
+ 'email.html': 'Business Email on Your Domain: Zoho, Google, Microsoft 365',
+ 'hosting.html': 'Cheap Web Hosting with Free SSL, from $0 | DataSpark Domains',
+ 'transfer.html': 'Transfer Your Domain to DataSpark | Domain Transfer',
+ 'bundle.html': 'Domain + Business Email + Hosting Bundle: 15% Off Year 1',
+ 'services.html': 'Domain, Email, Hosting & Website Services | DataSpark',
+ 'templates.html': 'Small Business Website Templates: Free & Premium',
+ 'domain-name-generator.html': 'Free Domain Name Generator for Small Business | DataSpark',
+ 'websites.html': '$99 Small Business Website + Free First-Year Domain',
+}
 CHECKOUT_PAGES = {'index.html', 'domains.html', 'transfer.html', 'domain-name-generator.html'}  # bundle.html runs its own return flow
 for name, (title, desc, body, *_) in P.items():
     with open(os.path.join(ROOT, name), 'w') as f:
