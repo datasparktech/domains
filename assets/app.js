@@ -89,7 +89,7 @@
           try { localStorage.removeItem('ds_cart_v1'); } catch (e) { /* */ } memCart = []; paintFab();
           var ok = j.results.filter(function (x) { return x.status === 'registered'; });
           bodyEl.innerHTML = '<div class="done"><h2>' + (ok.length === j.results.length ? 'Your domains are registered.' : ok.length ? 'Most of your domains are registered.' : 'We couldn\'t register those domains') + '</h2>' +
-            '<ul class="cart-done">' + j.results.map(function (x) { return '<li><b>' + esc(x.domain) + '</b> <span>' + (x.status === 'registered' ? (x.expires_on ? 'registered until ' + esc(fmtDate(x.expires_on)) : 'registered') : x.status === 'refunded' ? 'not available, refunded' : x.status === 'paid' ? 'still processing' : 'our team will follow up') + '</span></li>'; }).join('') + '</ul>' +
+            '<ul class="cart-done">' + j.results.map(function (x) { return '<li><b>' + esc(x.domain) + '</b> <span>' + (x.status === 'registered' ? (x.expires_on ? 'registered until ' + esc(fmtDate(x.expires_on)) : 'registered') : x.status === 'refunded' ? 'not available, refunded' : x.status === 'paid' ? 'still processing' : x.status === 'needs_manual' ? 'payment received, finishing registration (we\'ll email you)' : 'our team will follow up') + '</span></li>'; }).join('') + '</ul>' +
             '<p>Your receipt is on its way. Manage everything in your <a href="https://websites.datasparktech.com/portal/#domains">portal</a> by signing in with your email.</p><p>Next: <a href="hosting.html">host a website</a> or <a href="email.html">add business email</a>.</p></div>';
           return;
         }
