@@ -41,7 +41,7 @@ P['terms.html'] = ('Domains and Hosting Terms | DataSpark Domains',
 
 _pt, _pd, _pl, _ps = PRIVACY
 _ps = list(_ps)
-_ps.insert(4, ('whois', '4a. Domain registration data (WHOIS)', '<p>Domain registries and ICANN require registrant contact details for every domain. We share them with our registrar (Global Domain Group LLC, a Dynadot affiliate) and the registry for your extension. Free WHOIS privacy is enabled where the extension allows it, replacing your details in public WHOIS/RDAP lookups; some extensions (such as .us) do not allow privacy. Registration data may be escrowed with an ICANN-approved provider and disclosed in response to legal process, dispute proceedings or credible abuse reports, as ICANN policy requires. domain.datasparktech.com does not currently use analytics or advertising cookies; Stripe sets its own cookies at checkout.</p>'))
+_ps.insert([x[0] for x in _ps].index('share') + 1, ('whois', '4a. Domain registration data (WHOIS)', '<p>Domain registries and ICANN require registrant contact details for every domain. We share them with our registrar (Global Domain Group LLC, a Dynadot affiliate) and the registry for your extension. Free WHOIS privacy is enabled where the extension allows it, replacing your details in public WHOIS/RDAP lookups; some extensions (such as .us) do not allow privacy. Registration data may be escrowed with an ICANN-approved provider and disclosed in response to legal process, dispute proceedings or credible abuse reports, as ICANN policy requires. domain.datasparktech.com does not currently use analytics or advertising cookies; Stripe sets its own cookies at checkout.</p>'))
 P['privacy.html'] = ('Privacy Policy | DataSpark Domains', _pd, dlegal(_pt, _pl, _ps))
 
 # Refund policy: keep the existing page content, strengthen the fine print.
@@ -73,3 +73,10 @@ P['registration-agreement.html'] = (_t, _d, _b)
 _t, _d, _b = P['abuse.html'][:3]
 _b = _b.replace('<h2>Law enforcement</h2>', f'<p>Full rules: <a href="{W}/dmca.html">Copyright and DMCA Policy</a> and <a href="{W}/acceptable-use.html">Acceptable Use Policy</a>. Knowingly false notices may create liability under 17 U.S.C. &sect; 512(f).</p>\n<h2>Law enforcement</h2>')
 P['abuse.html'] = (_t, _d, _b)
+
+# Privacy choices and legal center on this site too
+_t, _d, _l, _s = PRIVACY_CHOICES
+P['privacy-choices.html'] = ('Your Privacy Choices | DataSpark Domains', _d, dlegal(_t, _l, _s, '<div class="box">domain.datasparktech.com does not use analytics or advertising cookies, so nothing on this site is sold or shared. Your choice below also applies if we add them later.</div>'))
+P['legal.html'] = ('Legal Center | DataSpark Domains', 'All DataSpark terms, policies and agreements in one place.',
+  f'''<section class="page-head"><div class="wrap narrow legal"><h1>Legal center</h1><p class="lede">Every DataSpark term, policy and agreement in one place.</p><p class="muted">Last updated {LEGAL_EFFECTIVE}</p></div></section>
+<section style="padding-top:10px"><div class="wrap narrow legal">{legal_center_html(DOM)}</div></section>''')
